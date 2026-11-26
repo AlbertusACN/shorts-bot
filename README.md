@@ -1,0 +1,86 @@
+# Bot YouTube Shorts "Fakta Unik"
+
+Setiap hari pukul **12:00 WIB** GitHub Actions menjalankan 5 "karyawan AI". Video dikirim ke **Telegram** kamu dengan tombol **✅ Setujui / 🔁 Buat ulang / ⏭ Lewati**. Hanya video yang kamu setujui yang diunggah, dan tayang tepat **19:00 WIB**.
+
+## Alur persetujuan
+1. 12:00 WIB: Rara, Nara, Sora, dan Edo membuat video. Pratinjaunya dikirim ke Telegram.
+2. Tonton di HP, lalu:
+   - **✅ Setujui**: dalam ±10 menit Uli mengunggah, dan video tayang 19:00 WIB (kalau disetujui lewat jam 19:00, langsung tayang).
+   - **🔁 Buat ulang**: tim membuat versi baru (topik berbeda). Mau arahan khusus? Ketik catatan di chat bot dulu (mis. "topiknya soal makanan" atau "pilihan kuisnya kurang menantang"), lalu tekan Buat ulang. Maksimal 3 versi per hari.
+   - **⏭ Lewati**: hari itu tidak posting.
+3. 18:00 WIB ada pengingat kalau belum dijawab. Lewat 23:00 tanpa persetujuan, video hari itu batal.
+
+Tidak ada video yang terunggah tanpa persetujuanmu. Kalau suatu saat mau otomatis penuh, isi Variable `WAJIB_PERSETUJUAN` = `false`.
+
+| Karyawan | File | Tugas |
+|---|---|---|
+| Rara (riset) | `bot/riset.py` | Memilih kategori acak, mencari 1 fakta unik dari hal sederhana, memverifikasi lewat web search, mencatat sumber. Topik lama tidak diulang (`data/history.json`). |
+| Nara (naskah) | `bot/naskah.py` | Menulis naskah 65–85 detik (minimal 1 menit) dengan kuis tebak-tebakan 3 pilihan, judul, deskripsi, tag, hashtag. |
+| Sora (suara) | `bot/suara.py` | Membacakan naskah dengan suara Indonesia (`id-ID-ArdiNeural`, Microsoft Edge TTS, gratis). |
+| Edo (editor) | `bot/editor.py` | Video vertikal 1080x1920: video stok Pexels yang bergerak (atau latar gradien), teks menyala kata per kata, kuis dengan kartu pilihan + hitung mundur 3-2-1 + jawaban hijau, progress bar, efek suara, musik latar opsional (taruh `assets/music.mp3` dari YouTube Audio Library). |
+| Uli (upload) | `bot/upload.py` | Mengunggah lewat YouTube Data API v3, dijadwalkan tayang 19:00 WIB. |
+
+Setiap langkah menulis `docs/status.json`, yang dibaca dashboard 3D di `docs/index.html` (GitHub Pages).
+
+## Tim yang terus belajar
+Rara dan Nara membaca **memori tim** (`data/pelajaran.json`, versi mudah dibaca: `data/PELAJARAN.md`) setiap kali membuat video. Memori ini diisi dari dua sumber:
+
+1. **Kamu, lewat Telegram**
+   - `/aturan <teks>`: aturan permanen yang langsung berlaku di semua video, misalnya `/aturan jangan bahas topik horor`.
+   - `/aturan` untuk melihat daftar, `/hapus <nomor>` untuk menghapus, `/pelajaran` untuk melihat hasil belajar.
+   - Setiap catatan revisi, Buat ulang, Lewati, dan Setujui dicatat (`data/masukan.json`) sebagai bahan belajar.
+2. **Sesi belajar mingguan (Minggu 09:00 WIB)**: membaca data YouTube 30 video terakhir (views, berapa lama ditonton, persentase ditonton, subscriber baru, komentar teratas) plus masukanmu. Claude lalu merangkum apa yang berhasil dan apa yang kurang, memperbarui arahan untuk Rara dan Nara, dan menentukan kategori topik favorit penonton (Rara memilihnya ±50% dari waktu). Ringkasannya dikirim ke Telegram dan tampil di dashboard.
+
+Semakin banyak video yang tayang dan semakin sering kamu memberi masukan, semakin tajam arahannya. Pada minggu-minggu awal datanya masih sedikit, jadi pelajarannya masih bersifat dugaan.
+
+## Setup (sekali saja, ±30 menit)
+
+### 1. Buat repo GitHub
+Buat repo baru, lalu upload semua isi folder ini. Pilih **Public** kalau mau dashboard gratis di GitHub Pages (Pages untuk repo private butuh GitHub berbayar). Kunci API tetap aman karena disimpan di Secrets, bukan di kode.
+
+### 2. Kunci API
+| Secret | Dari mana | Biaya |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | platform.claude.com → API Keys | ±Rp 4.000–6.000 per video (±Rp 150 rb/bulan) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Langkah 2b | Gratis |
+| `PEXELS_API_KEY` | pexels.com/api (opsional, tanpa ini latarnya gradien) | Gratis |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Langkah 3 | Gratis |
+
+Masukkan di repo: **Settings → Secrets and variables → Actions → New repository secret**.
+
+### 2b. Bot Telegram untuk persetujuan (3 menit)
+1. Di Telegram, cari **@BotFather** → kirim `/newbot` → beri nama (mis. "Tim Shorts Abet") → salin **token**.
+2. Buka bot barumu, tekan Start, kirim pesan "halo".
+3. Di laptop: `pip install requests` lalu `python scripts/telegram_chat_id.py <TOKEN>` → salin angka **TELEGRAM_CHAT_ID**.
+
+### 3. Akses YouTube
+1. Buka console.cloud.google.com, buat project baru.
+2. **APIs & Services → Library** → aktifkan **YouTube Data API v3** dan **YouTube Analytics API** (yang kedua untuk sesi belajar).
+3. **OAuth consent screen** → External → isi nama aplikasi & email → tambahkan email kamu di **Test users**. Lalu klik **Publish app** (kalau tetap "Testing", token kedaluwarsa tiap 7 hari).
+4. **Credentials → Create credentials → OAuth client ID → Desktop app** → unduh JSON, simpan sebagai `client_secret.json` di folder ini.
+5. Di laptop: `pip install google-auth-oauthlib` lalu `python scripts/get_refresh_token.py`. Login dengan akun pemilik channel. Salin 3 nilai yang muncul ke GitHub Secrets. (Kalau kamu sudah pernah menjalankan skrip ini sebelum fitur belajar ditambahkan, jalankan sekali lagi supaya izin Analytics ikut masuk, lalu ganti `YT_REFRESH_TOKEN`. Tanpa itu bot tetap jalan, hanya sesi belajarnya memakai data views/likes/komentar saja.)
+
+> **Penting:** project Google baru yang belum diaudit membuat semua video ter-upload sebagai **private** dan terkunci. Ajukan audit gratis di formulir "YouTube API Services - Audit and Quota Extension". Sampai lolos, video tetap terunggah tiap hari dan bisa kamu publikasikan manual dari YouTube Studio.
+
+### 4. Nyalakan dashboard
+**Settings → Pages → Deploy from a branch → `main` / `docs`**. Dashboard ada di `https://<user>.github.io/<repo>/`.
+
+### 5. Uji coba
+**Actions → Buat video harian → Run workflow**. Biarkan "Uji saja" tidak dicentang untuk mencoba alur lengkap: video akan masuk ke Telegram kamu. Centang "Uji saja" kalau hanya ingin mengecek video tanpa Telegram dan tanpa upload. Video hasilnya bisa diunduh dari bagian *Artifacts*.
+
+## Mengubah pengaturan
+Di **Settings → Secrets and variables → Actions → Variables**:
+- `YT_PUBLISH_TIME` – jam tayang WIB (default `19:00`). Video dibuat jam 12:00 WIB (`cron` di `.github/workflows/buat-video.yml`, pakai UTC = WIB − 7).
+- `TTS_VOICE` – `id-ID-ArdiNeural` (pria) atau `id-ID-GadisNeural` (wanita).
+
+## Uji di komputer sendiri
+```bash
+pip install -r requirements.txt   # perlu ffmpeg terpasang
+python -m bot.main --sample --dry-run --silent-audio   # tanpa API apa pun
+python -m bot.main --dry-run                           # pakai Claude + TTS, tanpa upload
+```
+
+## Catatan
+- Kuota YouTube API: 1 upload ≈ 1.600 dari 10.000 unit/hari, aman.
+- Video ditandai "konten sintetis" (suara AI) sesuai kebijakan YouTube.
+- Edge TTS adalah layanan tidak resmi; kalau suatu saat berhenti, `bot/suara.py` bisa diganti ke ElevenLabs atau Google TTS.

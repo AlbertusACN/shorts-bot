@@ -1,0 +1,80 @@
+name: Buat video harian
+
+on:
+  schedule:
+    # 05:00 UTC = 12:00 WIB. Video dibuat siang, dikirim ke Telegram untuk disetujui,
+    # lalu baru diunggah dan tayang 19:00 WIB setelah kamu tekan "Setujui".
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      catatan:
+        description: "Catatan revisi untuk tim (opsional)"
+        type: string
+        default: ""
+      uji:
+        description: "Uji saja: jangan kirim ke Telegram & jangan upload"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  buat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME || '19:00' }}
+      TTS_VOICE: ${{ vars.TTS_VOICE || 'id-ID-ArdiNeural' }}
+      WAJIB_PERSETUJUAN: ${{ vars.WAJIB_PERSETUJUAN || 'true' }}
+      STATUS_LIVE_PUSH: "1"
+      CATATAN: ${{ inputs.catatan }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Pasang ffmpeg & font
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Set identitas git
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+      - name: Jalankan tim (riset, naskah, suara, editor)
+        run: |
+          if [ "${{ inputs.uji }}" = "true" ]; then
+            MODE="--dry-run"
+          elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then
+            MODE="--pratinjau"   # kirim ke Telegram, upload menunggu persetujuan
+          else
+            MODE=""              # langsung upload tanpa persetujuan
+          fi
+          python -m bot.main $MODE --catatan "$CATATAN"
+      - name: Simpan riwayat & status
+        if: always()
+        run: |
+          git add docs/status.json data/
+          git diff --cached --quiet || git commit -m "buat: $(date -u +%F)"
+          git pull --rebase -q && git push -q || true
+      - name: Simpan video (diambil lagi saat disetujui)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: |
+            work/*/short.mp4
+            work/*/*.json
+          retention-days: 7

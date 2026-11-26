@@ -1,0 +1,81 @@
+name: Cek persetujuan Telegram
+
+on:
+  schedule:
+    # Tiap 10 menit dari 12:00 sampai 23:50 WIB (05:00-16:50 UTC).
+    - cron: "*/10 5-16 * * *"
+    # Di luar jam itu cukup tiap jam (untuk perintah /aturan dsb).
+    - cron: "5 0-4,17-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME || '19:00' }}
+      STATUS_LIVE_PUSH: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ada video yang menunggu?
+        id: ada
+        run: |
+          if grep -q '"status": "menunggu"' data/pending.json 2>/dev/null; then echo "ya=1" >> $GITHUB_OUTPUT; exit 0; fi
+          # Tidak ada video menunggu: tetap jalan kalau ada pesan baru (mis. /aturan) di Telegram
+          [ -z "$TELEGRAM_BOT_TOKEN" ] && exit 0
+          OFF=$(python3 -c "import json;print(json.load(open('data/telegram_offset.json'))['offset'])" 2>/dev/null || echo 0)
+          N=$(curl -s "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates?offset=${OFF}&limit=1&timeout=0" \
+              | python3 -c "import json,sys;print(len(json.load(sys.stdin).get('result',[])))" 2>/dev/null || echo 0)
+          if [ "$N" != "0" ]; then echo "ya=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-python@v5
+        if: steps.ada.outputs.ya
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.ada.outputs.ya
+        run: pip install -r requirements.txt
+      - name: Set identitas git
+        if: steps.ada.outputs.ya
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+      - name: Baca jawaban Telegram
+        id: cek
+        if: steps.ada.outputs.ya
+        run: python -m bot.persetujuan cek
+      - name: Ambil video yang disetujui
+        if: steps.cek.outputs.aksi == 'upload'
+        uses: actions/download-artifact@v4
+        with:
+          name: video
+          path: work/${{ steps.cek.outputs.run_id }}/
+          run-id: ${{ steps.cek.outputs.gh_run_id }}
+          github-token: ${{ github.token }}
+      - name: Uli mengunggah
+        if: steps.cek.outputs.aksi == 'upload'
+        run: python -m bot.main --unggah-disetujui
+      - name: Minta tim membuat ulang
+        if: steps.cek.outputs.aksi == 'ulang'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATATAN: ${{ steps.cek.outputs.catatan }}
+        run: gh workflow run buat-video.yml -f catatan="$CATATAN"
+      - name: Simpan status
+        if: always() && steps.ada.outputs.ya
+        run: |
+          git add docs/status.json data/
+          git diff --cached --quiet || git commit -m "persetujuan: $(date -u +%FT%H:%M)"
+          git pull --rebase -q && git push -q || true

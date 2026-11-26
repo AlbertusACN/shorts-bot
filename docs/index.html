@@ -1,0 +1,1323 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Studio Shorts 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one-screen app, 3D studio on the left, crew panel on the right (stacks under it on phones). Single night-studio UI look by choice. */
+:root {
+  --bg: #0f1218;
+  --panel: #161b24;
+  --line: #262d3a;
+  --fg: #e7ebf3;
+  --muted: #8d97a9;
+  --accent: #ff5a4e;
+  --ok: #3fd49a;
+  --work: #5aa8ff;
+  --queue: #8d97a9;
+  --err: #ff5a4e;
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); overflow: hidden; }
+.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr); }
+header {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.brand .dot { width: 22px; height: 16px; border-radius: 5px; background: var(--accent); position: relative; flex: none; }
+.brand .dot::after { content: ""; position: absolute; left: 8px; top: 4px; border-left: 7px solid #fff; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+h1 { font-family: var(--font-display); font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 12px; }
+.badge { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 99px; border: 1px dashed var(--muted); color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button {
+  font: 500 13px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line);
+  padding: 7px 11px; border-radius: 8px; cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--work); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button[aria-pressed="true"] { border-color: var(--work); color: var(--work); }
+.stage { position: relative; min-width: 0; min-height: 0; }
+#scene { position: absolute; inset: 0; }
+#scene canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag {
+  position: absolute; left: 0; top: 0; background: rgba(15,18,24,.86); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 8px; font-size: 11px; white-space: nowrap; min-width: 96px; backdrop-filter: blur(4px);
+  will-change: transform;
+}
+.tag b { font-family: var(--font-display); font-weight: 600; font-size: 12px; display: block; }
+.tag .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.tag.mini .st, .tag.mini .bar { display: none; }
+.tag .bar i { display: block; height: 100%; width: 0; background: var(--work); }
+.anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.say {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) scale(.6); transform-origin: 50% 100%;
+  background: #fff; color: #15181f; font: 600 12px/1.35 var(--font-body); padding: 6px 10px; border-radius: 12px;
+  white-space: normal; width: max-content; max-width: 190px; text-align: center; opacity: 0; transition: opacity .2s, transform .2s;
+  box-shadow: 0 4px 14px rgba(0,0,0,.3);
+}
+.say::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff; }
+.say.on { opacity: 1; transform: translateX(-50%) scale(1); }
+.anchor .say { bottom: 0; }
+.hint { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); bottom: 10px; font-size: 11px; color: rgba(231,235,243,.75); text-shadow: 0 1px 3px rgba(0,0,0,.6); pointer-events: none; }
+.clock { position: absolute; right: 12px; top: 10px; background: rgba(15,18,24,.78); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--font-mono); font-variant-numeric: tabular-nums; pointer-events: none; }
+.clock span { display: block; font: 400 11px var(--font-body); color: var(--muted); }
+.card {
+  position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); top: 12px; width: min(300px, calc(100% - 24px));
+  background: rgba(22,27,36,.95); border: 1px solid var(--line); border-radius: 14px; padding: 14px; backdrop-filter: blur(6px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.card h3 { font-family: var(--font-display); margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.card h3 i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.card .rl { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
+.card dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 6px 12px; margin: 0; font-size: 12px; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; overflow-wrap: anywhere; }
+.card .x { position: absolute; right: 8px; top: 8px; padding: 3px 9px; }
+aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; min-height: 0; }
+.sec { padding: 16px; border-bottom: 1px solid var(--line); }
+.sec h2 { font-family: var(--font-display); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+.run { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.run div span { display: block; color: var(--muted); font-size: 11px; }
+.run div strong { font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.agent { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 9px 6px; margin: 0 -6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+.agent:hover { background: rgba(255,255,255,.03); }
+.agent:first-of-type { border-top: 0; }
+.agent .sw { width: 10px; height: 10px; border-radius: 3px; }
+.agent .nm { font-weight: 600; font-size: 13px; }
+.agent .role { color: var(--muted); font-weight: 400; }
+.agent .task { grid-column: 2 / 4; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+.s-idle, .s-queued { color: var(--queue); background: rgba(141,151,169,.14); }
+.s-working { color: var(--work); background: rgba(90,168,255,.14); }
+.s-done { color: var(--ok); background: rgba(63,212,154,.14); }
+.s-error { color: var(--err); background: rgba(255,90,78,.16); }
+.log { list-style: none; margin: 0; padding: 0; font: 12px/1.45 var(--font-mono); max-height: 220px; overflow-y: auto; }
+.log li { padding: 3px 0; color: var(--muted); }
+.log li time { color: var(--fg); margin-right: 6px; font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; font-size: 13px; color: var(--fg); }
+pre { font: 11px/1.5 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; color: var(--muted); }
+.note { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 8px 0 0; }
+@media (max-width: 820px) {
+  body { overflow: auto; }
+  .app { height: auto; grid-template-columns: 1fr; grid-template-rows: auto 62vh auto; }
+  aside { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .sec { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .clock { top: auto; bottom: 10px; }
+  .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .say { transition: none; } }
+</style>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <h1>Studio Shorts</h1>
+        <div class="sub">Tim AI yang membuat dan memposting 1 Short setiap hari</div>
+      </div>
+      <span class="badge" id="srcBadge">Data contoh</span>
+    </div>
+    <div class="controls">
+      <button id="btnRun" class="primary">Mulai produksi baru</button>
+      <button id="btnErr">Simulasikan error</button>
+      <button id="btnSpeed">Kecepatan 1×</button>
+      <button id="btnRain" aria-pressed="false">Hujan</button>
+      <button id="btnTime" aria-pressed="false">Percepat waktu</button>
+      <button id="btnSound" aria-pressed="false">Suara: mati</button>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div id="scene"></div>
+    <div class="labels" id="labels"></div>
+    <div class="clock" id="clock">--:-- WIB<span>–</span></div>
+    <div class="card" id="card" hidden>
+      <button class="x" id="cardClose" aria-label="Tutup detail">✕</button>
+      <h3><i id="cSw"></i><span id="cName"></span></h3>
+      <div class="rl" id="cRole"></div>
+      <dl>
+        <dt>Status</dt><dd><span class="pill" id="cStatus"></span></dd>
+        <dt>Sekarang</dt><dd id="cTask"></dd>
+        <dt>Hasil terakhir</dt><dd id="cOut"></dd>
+        <dt>Video dikerjakan</dt><dd id="cCount"></dd>
+        <dt>Tempat favorit</dt><dd id="cFav"></dd>
+      </dl>
+    </div>
+    <div class="hint">Klik karyawan atau papan untuk detail, klik lantai untuk kembali · seret untuk memutar · scroll untuk zoom</div>
+  </div>
+
+  <aside>
+    <div class="sec">
+      <h2>Produksi hari ini</h2>
+      <div class="run">
+        <div><span>ID run</span><strong id="runId">–</strong></div>
+        <div><span>Tahap</span><strong id="runStep">–</strong></div>
+        <div><span>Durasi</span><strong id="runDur">0:00</strong></div>
+        <div><span>Video terposting</span><strong id="runCount">0</strong></div>
+        <div><span>Short terbaru</span><strong id="runLatest" style="font-size:12px">–</strong></div>
+        <div><span>Cuaca</span><strong id="runWeather">Cerah</strong></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h2>Karyawan</h2>
+      <div id="agentList"></div>
+    </div>
+    <div class="sec">
+      <h2>Log aktivitas</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+    <div class="sec">
+      <details>
+        <summary>Format status untuk pipeline</summary>
+        <p class="note">Saat pipeline asli jalan, setiap langkah menulis file <code>status.json</code> seperti ini. Dashboard membacanya tiap 15 detik dan karyawan bergerak sesuai isinya.</p>
+<pre id="fmt"></pre>
+      </details>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+const PI = Math.PI;
+const TOPICS = [
+  "Resep Es Kopi Susu Viral dalam 1 Menit", "5 Fakta Unik Kopi Indonesia", "Kenapa Bakso Malang Beda?",
+  "Trik HP Tersembunyi yang Jarang Orang Tau", "3 Spot Sunset Terbaik di Bali", "Cara Hemat Gaji Ala Gen Z",
+  "Sejarah Ketoprak dalam 45 Detik", "Life Hack Kos-kosan yang Bikin Kaget"
+];
+const AGENTS = [
+  { id: "riset",  name: "Rara", role: "Riset Tren",     color: 0xffb347, hair: 0x2a1d16, acc: { bun: true },        work: "Mencari topik yang lagi ramai", dur: 6,  hang: "kopi1",
+    startSay: ["Cek tren dulu ah…", "Lagi rame apa ya hari ini?"], fav: "Bar kopi kafetaria",
+    out: r => `Topik: ${r.title}`, doneSay: r => `Topiknya: “${r.title}”!` },
+  { id: "naskah", name: "Nara", role: "Penulis Naskah", color: 0x5aa8ff, hair: 0x6b3b2a, acc: { glasses: true },    work: "Menulis naskah 45 detik", dur: 8,  hang: "ketoprak",
+    startSay: ["Oke, nulis naskah!", "Hook 3 detik pertama harus nendang"], fav: "Gerobak ketoprak",
+    out: r => `Naskah 45 dtk, 112 kata: “Kamu pasti nggak nyangka…”`, doneSay: () => "Naskah aman, lanjut Sora ya!" },
+  { id: "suara",  name: "Sora", role: "Pengisi Suara",  color: 0xc38bff, hair: 0xd9a0ff, acc: { headphones: true }, work: "Merekam voice-over", dur: 6,  hang: "beanbag",
+    startSay: ["Ehem… cek mic, 1 2 3", "Suara ceria mode on"], fav: "Bean bag ruang santai",
+    out: () => "Voice-over 44 dtk, gaya ceria", doneSay: () => "Audio beres, Edo giliranmu!" },
+  { id: "editor", name: "Edo",  role: "Editor Video",   color: 0x3fd49a, hair: 0x15110e, acc: { beanie: 0x2f6b57 }, work: "Merangkai klip, teks & musik", dur: 10, hang: "bakso1",
+    startSay: ["Render time, gas!", "Tambah subtitle biar engagement naik"], fav: "Gerobak bakso",
+    out: () => "1080×1920, 30 fps, 12 klip + subtitle", doneSay: () => "Videonya kece, Uli upload!" },
+  { id: "upload", name: "Uli",  role: "Uploader",       color: 0xff5a4e, hair: 0x3b2a20, acc: { cap: 0xff5a4e },    work: "Mengunggah ke YouTube Shorts", dur: 5,  hang: "bakso2",
+    startSay: ["Siap upload!", "Judul, deskripsi, #shorts… cek!"], fav: "Gerobak bakso",
+    out: r => `Tayang: “${r.title}” #shorts`, doneSay: () => "Tayang!! Tos dulu dong!" },
+];
+const HANG = {
+  kopi1:    { msg: "Ngopi di kafetaria",     say: ["Es kopi susu satu ya, Kak", "Kafeinnya mulai masuk nih", "Latte art-nya lucu banget"] },
+  beanbag:  { msg: "Rebahan di bean bag",    say: ["Lima menit lagi…", "Scroll TikTok dulu bentar", "Nyari inspirasi sambil rebahan"] },
+  ketoprak: { msg: "Makan ketoprak di depan", say: ["Bang, ketoprak satu, pedes ya", "Kerupuknya banyakin, Bang", "Bumbu kacangnya juara"] },
+  bakso1:   { msg: "Makan bakso di depan",   say: ["Bang, bakso satu, nggak pakai mie", "Sambelnya mana, Bang?", "Kuahnya seger banget"] },
+  bakso2:   { msg: "Makan bakso di depan",   say: ["Baksonya urat ya, Bang", "Nambah tahu satu dong", "Abis ini balik kerja deh"] },
+  cafe1:    { msg: "Neduh di kafetaria",     say: ["Untung bawa jaket", "Hujannya awet nih", "Pesen teh anget aja"] },
+  cafe2:    { msg: "Neduh di kafetaria",     say: ["Baksonya dibungkus aja tadi", "Ujan-ujan enaknya ngopi", "Main tebak lagu yuk"] },
+  cafe3:    { msg: "Neduh di kafetaria",     say: ["Basah dikit gapapa", "Nunggu reda dulu", "Hujan gini enak tidur"] },
+};
+const RAIN_ALT = { ketoprak: "cafe1", bakso1: "cafe2", bakso2: "cafe3" };
+const STATUS_LABEL = { idle: "Istirahat", queued: "Menunggu", working: "Bekerja", done: "Selesai", error: "Error" };
+const STATUS_COLOR = { idle: 0x8d97a9, queued: 0x8d97a9, working: 0x5aa8ff, done: 0x3fd49a, error: 0xff5a4e };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const K = reduce ? 0 : 1;
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- renderer / camera ----------
+const host = document.getElementById("scene");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x151b2e);
+scene.fog = new THREE.Fog(0x151b2e, 40, 80);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const HOME_POS = new THREE.Vector3(11, 17, 21), HOME_TGT = new THREE.Vector3(0, 0.5, -1.5);
+camera.position.copy(HOME_POS);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME_TGT);
+controls.enableDamping = true;
+controls.maxPolarAngle = PI * 0.46;
+controls.minDistance = 4; controls.maxDistance = 45;
+controls.update();
+
+const hemi = new THREE.HemisphereLight(0xc9d8ff, 0x2a2018, 0.6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe6c7, 0.55);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, far: 70 });
+scene.add(sun); scene.add(sun.target);
+
+// ---------- helpers ----------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
+const glowMat = c => new THREE.MeshBasicMaterial({ color: c });
+function mesh(geo, m, parent, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; (parent || scene).add(o); return o; }
+const box = (w, h, d, m, p, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), m, p, x, y, z);
+const cyl = (rt, rb, h, m, p, x, y, z, seg = 16) => mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m, p, x, y, z);
+const sph = (r, m, p, x, y, z) => mesh(new THREE.SphereGeometry(r, 18, 14), m, p, x, y, z);
+function plane(w, d, color, x, y, z) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(color, { roughness: 0.9 })); o.rotation.x = -PI / 2; o.position.set(x, y, z); o.receiveShadow = true; scene.add(o); return o; }
+function drawLines(c, lines, { bg, fg = "#fff", font = "Sora", size = 80, glow = null } = {}) {
+  const x = c.getContext("2d"), w = c.width, h = c.height;
+  x.clearRect(0, 0, w, h);
+  if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
+  x.textBaseline = "middle"; x.textAlign = "center";
+  x.shadowBlur = 0; if (glow) { x.shadowColor = glow; x.shadowBlur = 24; }
+  const step = h / (lines.length + 1);
+  lines.forEach((l, i) => { const s = typeof l === "string" ? { t: l } : l; x.font = `${s.weight || 700} ${s.size || size}px ${font}, sans-serif`; x.fillStyle = s.color || fg; x.fillText(s.t, w / 2, step * (i + 1)); });
+}
+function sign(lines, w, h, opts, parent, x, y, z, ry = 0) {
+  const c = document.createElement("canvas"); c.width = opts.w || 512; c.height = opts.h || 256;
+  drawLines(c, lines, opts);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: !opts.bg }));
+  o.position.set(x, y, z); o.rotation.y = ry; (parent || scene).add(o); return o;
+}
+function plant(x, z, s = 1, kind = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); scene.add(g);
+  cyl(0.28, 0.22, 0.5, mat([0xe9d8c4, 0xd8826b, 0x3d4454][kind % 3]), g, 0, 0.25, 0);
+  if (kind % 2) { cyl(0.04, 0.04, 0.9, mat(0x5b4030), g, 0, 0.9, 0); for (let i = 0; i < 5; i++) { const l = sph(0.32, mat(0x3f8f5a), g, Math.cos(i * 1.3) * 0.3, 1.3 + (i % 2) * 0.25, Math.sin(i * 1.3) * 0.3); l.scale.set(1, 0.6, 1); } }
+  else mesh(new THREE.ConeGeometry(0.42, 1.4, 7), mat(0x2f7a4c), g, 0, 1.2, 0);
+  return g;
+}
+const lerp = (a, b, k) => a + (b - a) * k;
+const hex = n => "#" + n.toString(16).padStart(6, "0");
+function angLerp(a, b, k) { const d = ((b - a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; return a + d * k; }
+
+// person built from primitives; faces +z, origin on the floor
+function makePerson(shirtColor, hairColor, o = {}) {
+  const root = new THREE.Group(); scene.add(root);
+  const hip = new THREE.Group(); hip.position.y = 0.9; root.add(hip);
+  const shirt = mat(shirtColor, { roughness: 0.6 }), skinM = mat(o.skin || 0xe0b08a, { roughness: 0.8 }), pantsM = mat(o.pants || 0x2a3142);
+  cyl(0.27, 0.32, 0.8, shirt, hip, 0, 0.45, 0);
+  const headPivot = new THREE.Group(); headPivot.position.y = 0.9; hip.add(headPivot);
+  sph(0.27, skinM, headPivot, 0, 0.2, 0);
+  const hair = mesh(new THREE.SphereGeometry(0.29, 18, 14, 0, PI * 2, 0, PI * 0.5), mat(hairColor), headPivot, 0, 0.23, -0.02);
+  const dark = mat(0x15181f);
+  if (o.cap) { mesh(new THREE.SphereGeometry(0.3, 18, 14, 0, PI * 2, 0, PI * 0.45), mat(o.cap), headPivot, 0, 0.25, 0); box(0.3, 0.03, 0.22, mat(o.cap), headPivot, 0, 0.3, 0.27); hair.visible = false; }
+  if (o.beanie) { const b = mesh(new THREE.SphereGeometry(0.3, 18, 14, 0, PI * 2, 0, PI * 0.55), mat(o.beanie, { roughness: 1 }), headPivot, 0, 0.22, 0); sph(0.07, mat(0xf2f2f2), headPivot, 0, 0.53, 0); hair.visible = false; }
+  if (o.bun) sph(0.12, mat(hairColor), headPivot, 0, 0.42, -0.14);
+  if (o.headphones) { const band = mesh(new THREE.TorusGeometry(0.3, 0.03, 8, 20, PI), dark, headPivot, 0, 0.22, 0); [-1, 1].forEach(s => { const cup = cyl(0.1, 0.1, 0.08, mat(0xc38bff), headPivot, 0.29 * s, 0.2, 0, 14); cup.rotation.z = PI / 2; }); }
+  if (o.glasses) [-0.1, 0.1].forEach(x => { const r = mesh(new THREE.TorusGeometry(0.06, 0.014, 6, 16), dark, headPivot, x, 0.22, 0.26); });
+  [-0.09, 0.09].forEach(x => sph(0.032, dark, headPivot, x, 0.22, 0.245));
+  const legs = [-1, 1].map(s => {
+    const thigh = new THREE.Group(); thigh.position.set(0.13 * s, 0, 0); hip.add(thigh);
+    box(0.2, 0.46, 0.2, pantsM, thigh, 0, -0.22, 0);
+    const knee = new THREE.Group(); knee.position.y = -0.44; thigh.add(knee);
+    box(0.18, 0.42, 0.18, pantsM, knee, 0, -0.21, 0);
+    box(0.2, 0.08, 0.3, mat(0xf2f2f2), knee, 0, -0.42, 0.05);
+    return { thigh, knee };
+  });
+  const arms = [-1, 1].map(s => {
+    const p = new THREE.Group(); p.position.set(0.36 * s, 0.75, 0); hip.add(p);
+    box(0.14, 0.6, 0.14, shirt, p, 0, -0.27, 0);
+    sph(0.075, skinM, p, 0, -0.6, 0);
+    return p;
+  });
+  return { root, hip, headPivot, legs, arms };
+}
+
+// ---------- building ----------
+plane(90, 90, 0x1a2030, 0, -0.02, 0);
+plane(26, 16, 0x8a8f9c, 0, 0, -4);
+plane(6, 16, 0x7a5a42, -10, 0.005, -4);
+for (let i = 0; i < 8; i++) plane(6, 0.03, 0x5f4533, -10, 0.008, -11.5 + i * 2);
+{ const r = new THREE.Mesh(new THREE.CircleGeometry(2.6, 40), mat(0xb9a3e3, { roughness: 1 })); r.rotation.x = -PI / 2; r.position.set(9.5, 0.01, -2); r.receiveShadow = true; scene.add(r);
+  const r2 = new THREE.Mesh(new THREE.RingGeometry(3.6, 5.2, 48, 1, PI * 1.15, PI * 0.7), mat(0xf2a98c, { roughness: 1 })); r2.rotation.x = -PI / 2; r2.position.set(0, 0.012, -2); scene.add(r2); }
+box(9, 4, 0.3, mat(0xf3c6b8), null, -8.5, 2, -12.15);
+box(8, 4, 0.3, mat(0xc9e4d6), null, 0, 2, -12.15);
+box(9, 4, 0.3, mat(0xd9cdf2), null, 8.5, 2, -12.15);
+box(0.3, 4, 16.3, mat(0xf7e3c9), null, -13.15, 2, -4);
+box(0.3, 4, 16.3, mat(0xd9cdf2), null, 13.15, 2, -4);
+const windowMats = [];
+[-5, 5].forEach(x => { const m = glowMat(0x2c3c63); windowMats.push(m); mesh(new THREE.PlaneGeometry(2.2, 2.4), m, null, x, 2.2, -11.98); mesh(new THREE.CircleGeometry(1.1, 24, 0, PI), m, null, x, 3.4, -11.98); });
+const neonSign = sign([{ t: "ship it ✦", size: 120 }], 4.4, 1.1, { w: 1024, h: 256, fg: "#ff7ad9", glow: "#ff3ec8" }, null, 0, 2.9, -11.97);
+const neonLight = new THREE.PointLight(0xff5fd2, 0.8, 9); neonLight.position.set(0, 2.9, -10.8); scene.add(neonLight);
+sign([{ t: "no meeting wednesday", size: 46, weight: 600 }], 3.4, 0.5, { w: 1024, h: 150, fg: "#2b3a33", font: "Inter" }, null, 0, 1.6, -11.97);
+
+// wall screen with the latest Short
+const tvCanvas = document.createElement("canvas"); tvCanvas.width = 1024; tvCanvas.height = 576;
+const tvTex = new THREE.CanvasTexture(tvCanvas);
+const tv = mesh(new THREE.PlaneGeometry(3.6, 2.03), new THREE.MeshBasicMaterial({ map: tvTex }), null, 8.5, 2.3, -11.93);
+box(3.8, 2.2, 0.06, mat(0x111111), null, 8.5, 2.3, -12.0);
+const screenPos = new THREE.Vector3(8.5, 2.3, -11.8);
+let latest = null, views = 0, flash = 0;
+function wrapText(x, text, maxW) { const words = text.split(" "), lines = []; let cur = ""; words.forEach(w => { const t = cur ? cur + " " + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); lines.push(cur); return lines; }
+function drawTV() {
+  const x = tvCanvas.getContext("2d"), w = 1024, h = 576;
+  x.fillStyle = flash > 0 ? "#ff3b30" : "#1a0c0e"; x.fillRect(0, 0, w, h);
+  x.fillStyle = "#ff3b30"; x.fillRect(0, 0, w, 70);
+  x.fillStyle = "#fff"; x.font = "700 34px Sora, sans-serif"; x.textAlign = "left"; x.textBaseline = "middle";
+  x.fillText("▶  SHORT TERBARU", 34, 36);
+  x.textAlign = "right"; x.font = "600 30px Inter, sans-serif"; x.fillText(`Total ${posted} video`, w - 34, 36);
+  x.textAlign = "left";
+  if (!latest) { x.fillStyle = "#c9b5b5"; x.font = "600 46px Sora, sans-serif"; x.fillText("Belum ada video hari ini", 34, 280); }
+  else {
+    x.fillStyle = "#fff"; x.font = "700 60px Sora, sans-serif";
+    wrapText(x, latest, w - 68).slice(0, 3).forEach((l, i) => x.fillText(l, 34, 170 + i * 74));
+    x.fillStyle = "#ffd1cc"; x.font = "600 50px JetBrains Mono, monospace";
+    x.fillText(`${views.toLocaleString("id-ID")} views`, 34, 480);
+    x.fillStyle = "#3fd49a"; x.font = "600 30px Inter, sans-serif"; x.fillText("● tayang", 34, 535);
+  }
+  tvTex.needsUpdate = true;
+}
+
+// rolling whiteboard: weekly lessons from the learning session
+const BOARD = { x: 6.8, z: -1.2, yaw: 0.19 };
+const boardCanvas = document.createElement("canvas"); boardCanvas.width = 1024; boardCanvas.height = 620;
+const boardTex = new THREE.CanvasTexture(boardCanvas); boardTex.anisotropy = 4;
+const boardGroup = new THREE.Group();
+{ const g = boardGroup; g.position.set(BOARD.x, 0, BOARD.z); g.rotation.y = BOARD.yaw; scene.add(g);
+  box(2.3, 1.42, 0.06, mat(0xb8bec8, { metalness: 0.5, roughness: 0.4 }), g, 0, 1.75, 0);
+  mesh(new THREE.PlaneGeometry(2.2, 1.33), new THREE.MeshBasicMaterial({ map: boardTex }), g, 0, 1.75, 0.035);
+  box(2.2, 0.05, 0.12, mat(0xb8bec8), g, 0, 1.03, 0.06);
+  [0xd8261b, 0x3c7fd1, 0x2f7a4c].forEach((c, k) => { const m = cyl(0.02, 0.02, 0.14, mat(c), g, -0.2 + k * 0.1, 1.07, 0.08, 8); m.rotation.z = PI / 2; });
+  [-1.05, 1.05].forEach(x => { box(0.06, 1.05, 0.06, mat(0x8a8f9c), g, x, 0.55, 0); box(0.06, 0.05, 0.7, mat(0x8a8f9c), g, x, 0.06, 0); }); }
+let boardStamp = "";
+function drawBoard(p) {
+  const x = boardCanvas.getContext("2d"), w = 1024, h = 620;
+  x.fillStyle = "#fbfbf8"; x.fillRect(0, 0, w, h);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  x.fillStyle = "#1d3f8a"; x.font = "700 58px Sora, sans-serif"; x.fillText("Pelajaran minggu ini", 44, 86);
+  const d = p.diperbarui ? new Date(p.diperbarui) : null;
+  const ds = d && !isNaN(d) ? d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }) : "";
+  x.fillStyle = "#6b7280"; x.font = "500 30px Inter, sans-serif"; x.fillText(ds ? `Diperbarui ${ds}` : "Menunggu sesi belajar pertama", 46, 132);
+  x.strokeStyle = "#d8261b"; x.lineWidth = 5; x.beginPath(); x.moveTo(44, 152); x.lineTo(470, 148); x.stroke();
+  const pts = (p.poin || []).slice(0, 3);
+  pts.forEach((t, i) => {
+    const y = 236 + i * 118;
+    x.fillStyle = ["#d8261b", "#1d3f8a", "#2f7a4c"][i]; x.beginPath(); x.arc(70, y - 16, 22, 0, PI * 2); x.fill();
+    x.fillStyle = "#fff"; x.font = "700 28px Sora, sans-serif"; x.textAlign = "center"; x.fillText(String(i + 1), 70, y - 6); x.textAlign = "left";
+    x.fillStyle = "#1f2430"; x.font = "600 42px Inter, sans-serif";
+    wrapText(x, String(t), w - 170).slice(0, 2).forEach((l, k) => x.fillText(l, 112, y + k * 46));
+  });
+  if (p.video_dianalisis != null) { x.fillStyle = "#6b7280"; x.font = "500 28px Inter, sans-serif"; x.textAlign = "right"; x.fillText(`dari ${p.video_dianalisis} video yang dianalisis`, w - 44, h - 30); }
+  boardTex.needsUpdate = true;
+}
+drawBoard({ diperbarui: "2026-11-22T09:00:00+07:00", video_dianalisis: 12,
+  poin: ["Hook 3 detik pertama paling menentukan", "Judul pakai angka lebih banyak diklik", "Durasi 30–40 detik paling ditonton"] });
+
+const glass = new THREE.MeshStandardMaterial({ color: 0x9ec9ff, transparent: true, opacity: 0.12, roughness: 0.1 });
+[-7.3, 7.3].forEach(x => { const g = box(11.4, 3.2, 0.06, glass, null, x, 1.6, 4); g.castShadow = false; });
+const frameM = mat(0x2a2f3a);
+[-13, -9, -5, -1.6, 1.6, 5, 9, 13].forEach(x => box(0.12, 3.2, 0.12, frameM, null, x, 1.6, 4));
+box(26, 0.12, 0.14, frameM, null, 0, 3.2, 4);
+sign([{ t: "KANTOR KREATOR", size: 70 }], 3, 0.5, { w: 1024, h: 170, bg: "#1f2430", fg: "#ffe08a" }, null, 0, 3.55, 4.08);
+box(3.2, 0.06, 1.0, mat(0x3a3f4a), null, 0, 0.03, 4.4);
+
+plant(-12.2, -11.2, 1.2, 1); plant(12.2, -11.2, 1.3, 0); plant(-3.2, -11.3, 0.9, 2); plant(3.2, -11.3, 0.9, 3);
+plant(12.2, 3.2, 1.1, 1); plant(-2.4, 3.3, 0.8, 0); plant(2.4, 3.3, 0.8, 2); plant(6.5, -11.3, 1, 1);
+const beanCols = [0xf2a98c, 0x9fd3b5, 0xffe08a];
+[[8.3, -1.0], [10.8, -1.2], [9.6, -3.4]].forEach(([x, z], i) => { const b = sph(0.6, mat(beanCols[i], { roughness: 1 }), null, x, 0.32, z); b.scale.set(1.15, 0.55, 1.15); });
+cyl(0.5, 0.5, 0.35, mat(0xfafafa), null, 9.6, 0.18, -1.9, 24);
+box(0.3, 0.05, 0.2, mat(0x5aa8ff), null, 9.5, 0.38, -1.9);
+box(3, 0.08, 0.4, mat(0xe9d8c4), null, 11.2, 0.9, -11.75);
+cyl(0.03, 0.03, 1.5, frameM, null, 11.8, 0.75, -6);
+{ const ring = mesh(new THREE.TorusGeometry(0.35, 0.05, 8, 24), glowMat(0xfff3d6), null, 11.8, 1.7, -6); ring.rotation.y = -PI / 2; }
+
+// cafeteria
+const cafeLight = new THREE.PointLight(0xffc27a, 1.1, 10); cafeLight.position.set(-10, 3, -4); scene.add(cafeLight);
+box(1.0, 1.1, 7, mat(0x2f6b57), null, -11.6, 0.55, -4);
+box(1.2, 0.08, 7.2, mat(0xe8e2d8), null, -11.6, 1.14, -4);
+box(0.5, 0.55, 0.45, mat(0xb8bec8, { metalness: 0.6, roughness: 0.3 }), null, -11.7, 1.45, -6);
+box(0.3, 0.45, 0.3, mat(0x222222), null, -11.7, 1.4, -5.3);
+[-3.6, -2.9].forEach(z => cyl(0.06, 0.05, 0.14, mat(0xffffff), null, -11.5, 1.25, z));
+{ const p = box(0.8, 0.3, 0.5, glass, null, -11.6, 1.33, -1.6); p.castShadow = false; }
+[-1.8, -1.4].forEach(z => sph(0.09, mat(0xd99a4e), null, -11.6, 1.26, z));
+sign([{ t: "KOPI KITA", size: 64 }, { t: "Es kopi susu   18K", size: 36, weight: 500 }, { t: "Matcha latte   25K", size: 36, weight: 500 }, { t: "Croissant      15K", size: 36, weight: 500 }],
+  3, 2, { w: 768, h: 512, bg: "#1d2a24", fg: "#f7e3c9", font: "JetBrains Mono" }, null, -12.98, 2.5, -4, PI / 2);
+[-5.2, -3.3, -1.4].forEach(z => { cyl(0.2, 0.2, 0.06, mat(0xf2a98c), null, -10.6, 0.8, z); cyl(0.03, 0.03, 0.8, frameM, null, -10.6, 0.4, z); });
+[[-8.4, -8], [-8.4, 0.5]].forEach(([x, z]) => {
+  cyl(0.55, 0.55, 0.05, mat(0xffffff), null, x, 0.75, z, 24); cyl(0.05, 0.05, 0.75, frameM, null, x, 0.37, z);
+  [-1, 1].forEach(s => box(0.45, 0.06, 0.45, mat(0xf3c6b8), null, x + s * 0.85, 0.48, z));
+});
+const pendantMats = [];
+for (let i = 0; i < 3; i++) { cyl(0.01, 0.01, 1, frameM, null, -11.2, 3.5, -6 + i * 2); mesh(new THREE.ConeGeometry(0.22, 0.25, 16, 1, true), mat(0x2f6b57, { side: THREE.DoubleSide }), null, -11.2, 2.95, -6 + i * 2); const m = glowMat(0xffd59a); pendantMats.push(m); sph(0.08, m, null, -11.2, 2.9, -6 + i * 2); }
+
+// street
+plane(90, 3, 0x575c66, 0, 0.01, 5.5);
+box(90, 0.15, 0.2, mat(0x9aa0aa), null, 0, 0.07, 7);
+const asphalt = plane(90, 6, 0x24272d, 0, 0.005, 10);
+for (let x = -44; x < 46; x += 3) plane(1.5, 0.15, 0xe8e2c8, x, 0.012, 10);
+plane(90, 8, 0x1f2a22, 0, 0.003, 17);
+[-14, -9, 9, 14].forEach((x, i) => plant(x, 15.5, 1.6 + (i % 2) * 0.4, 1));
+const lampBulbs = [], lamps = [-8.5, 8.5].map(x => {
+  cyl(0.06, 0.08, 4, mat(0x3a3f4a), null, x, 2, 6.7);
+  box(0.9, 0.08, 0.12, mat(0x3a3f4a), null, x, 4, 6.7);
+  const m = glowMat(0xffe1a8); lampBulbs.push(m); sph(0.15, m, null, x + 0.35, 3.9, 6.7);
+  const l = new THREE.PointLight(0xffc98a, 1.1, 12); l.position.set(x + 0.35, 3.7, 6.7); scene.add(l); return l;
+});
+function makeCart(x, label, body, signBg, fgCol) {
+  const g = new THREE.Group(); g.position.set(x, 0, 6.15); scene.add(g);
+  box(2.1, 0.9, 0.9, mat(body), g, 0, 0.85, 0);
+  box(2.1, 0.08, 0.95, mat(0xf2f2f2), g, 0, 1.33, 0);
+  { const gc = box(1.5, 0.5, 0.7, glass, g, -0.2, 1.62, 0); gc.castShadow = false; }
+  [[-1, -0.42], [1, -0.42], [-1, 0.42], [1, 0.42]].forEach(([px, pz]) => cyl(0.025, 0.025, 1.1, mat(0xdddddd), g, px, 1.9, pz, 6));
+  box(2.3, 0.06, 1.1, mat(signBg), g, 0, 2.47, 0);
+  sign([{ t: label, size: 86 }], 2.1, 0.42, { w: 1024, h: 200, bg: "#" + signBg.toString(16).padStart(6, "0"), fg: fgCol }, g, 0, 2.2, -0.47, PI);
+  [-1.1, 1.1].forEach(px => { const w = cyl(0.36, 0.36, 0.08, mat(0x222222), g, px, 0.36, 0.1, 18); w.rotation.z = PI / 2; });
+  return g;
+}
+const ketoprak = makeCart(-5, "KETOPRAK", 0x3c7fd1, 0xffffff, "#c4302b");
+[[-0.6, 0x9bd16a], [-0.2, 0xffe08a], [0.2, 0xffe08a]].forEach(([px, c]) => box(0.3, 0.15, 0.3, mat(c), ketoprak, px, 1.48, 0));
+cyl(0.25, 0.2, 0.18, mat(0x7a5a42), ketoprak, 0.7, 1.46, 0);
+const bakso = makeCart(5, "BAKSO MALANG", 0xe8e2d8, 0xc4302b, "#ffffff");
+cyl(0.3, 0.3, 0.45, mat(0xb8bec8, { metalness: 0.7, roughness: 0.3 }), bakso, 0.65, 1.6, 0);
+[-0.6, -0.25].forEach(px => sph(0.06, mat(0xc49a6c), bakso, px, 1.45, 0));
+const steam = Array.from({ length: 8 }, (_, i) => { const s = sph(0.08, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 }), bakso, 0.65, 1.9, 0); s.castShadow = false; s.userData.o = i / 8; return s; });
+[[-6.9, 6.0, 0xd8463b], [6.9, 6.5, 0x3c7fd1], [6.9, 5.4, 0x3c7fd1]].forEach(([x, z, c]) => cyl(0.2, 0.24, 0.5, mat(c), null, x, 0.25, z, 12));
+const vendors = [
+  { p: makePerson(0xffffff, 0x222222, { cap: 0x3c7fd1, skin: 0xc68a5e, pants: 0x3b3b3b }), x: -5, lines: ["Ketoprak, ketoprak!", "Pedes atau sedeng, Mas?", "Kerupuknya fresh nih!"] },
+  { p: makePerson(0xd8463b, 0x222222, { cap: 0x222222, skin: 0xb97a50, pants: 0x3b3b3b }), x: 5, lines: ["Bakso, bakso! Ting ting!", "Mie kuning apa bihun?", "Baksonya masih anget!"] },
+];
+vendors.forEach(v => { v.p.root.position.set(v.x, 0, 7.2); v.p.root.rotation.y = PI; });
+
+// ojol scooter
+const scooter = new THREE.Group(); scene.add(scooter);
+box(1.3, 0.35, 0.4, mat(0x1aa260), scooter, 0, 0.55, 0);
+box(0.25, 0.7, 0.3, mat(0x1aa260), scooter, 0.55, 0.85, 0);
+[-0.55, 0.55].forEach(x => { const w = cyl(0.25, 0.25, 0.12, mat(0x111111), scooter, x, 0.25, 0, 14); w.rotation.x = PI / 2; });
+const rider = makePerson(0x1aa260, 0x111111, { cap: 0x1aa260 });
+scene.remove(rider.root); scooter.add(rider.root);
+rider.root.rotation.y = PI / 2; rider.root.position.set(-0.15, 0.1, 0);
+rider.hip.position.y = 0.62; rider.legs.forEach(l => { l.thigh.rotation.x = -PI / 2; l.knee.rotation.x = PI / 2; });
+rider.arms.forEach(a => a.rotation.x = -1.2);
+sph(0.08, glowMat(0xfff7d0), scooter, 0.7, 1.05, 0);
+let scooterX = -34;
+
+// stars for the night sky
+const starGeo = new THREE.BufferGeometry(); const sp = [];
+for (let i = 0; i < 500; i++) { const a = Math.random() * PI * 2, e = 0.15 + Math.random() * 1.2, r = 90; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }
+starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.6, transparent: true, opacity: 0.8, fog: false });
+scene.add(new THREE.Points(starGeo, starMat));
+
+// rain (outdoors only)
+const RAIN_N = 1400, rainPos = new Float32Array(RAIN_N * 6);
+for (let i = 0; i < RAIN_N; i++) { const x = (Math.random() - .5) * 60, y = Math.random() * 14, z = 4.4 + Math.random() * 18; rainPos.set([x, y, z, x - 0.05, y - 0.45, z], i * 6); }
+const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+const rainMat = new THREE.LineBasicMaterial({ color: 0xa9c4ff, transparent: true, opacity: 0 });
+const rainLines = new THREE.LineSegments(rainGeo, rainMat); scene.add(rainLines);
+let raining = false, rainAmt = 0, rainTimer = 0;
+
+// seasonal decor (date-based)
+const today = new Date(), mo = today.getMonth(), da = today.getDate();
+const decor = [];
+let seasonName = "";
+if ((mo === 10 && da >= 20) || mo === 11 || (mo === 0 && da <= 6)) {
+  seasonName = "Dekorasi akhir tahun terpasang";
+  const g = new THREE.Group(); g.position.set(11.6, 0, -9.3); scene.add(g);
+  cyl(0.12, 0.12, 0.4, mat(0x7a5a42), g, 0, 0.2, 0);
+  [[1.0, 0.9], [0.8, 1.6], [0.55, 2.2]].forEach(([r, y]) => mesh(new THREE.ConeGeometry(r, 1.0, 10), mat(0x2f7a4c), g, 0, y, 0));
+  mesh(new THREE.OctahedronGeometry(0.16), glowMat(0xffe08a), g, 0, 2.8, 0);
+  for (let i = 0; i < 18; i++) { const a = i * 2.4, y = 0.7 + (i / 18) * 1.9, r = 1.0 - (i / 18) * 0.6; const m = glowMat([0xff5a4e, 0xffe08a, 0x5aa8ff, 0x3fd49a][i % 4]); decor.push({ m, base: m.color.getHex(), ph: i }); sph(0.06, m, g, Math.cos(a) * r, y, Math.sin(a) * r); }
+  for (let x = -11; x <= 11; x += 1) { const m = glowMat([0xff5a4e, 0xffe08a, 0x5aa8ff, 0x3fd49a][(x + 20) % 4]); decor.push({ m, base: m.color.getHex(), ph: x }); sph(0.05, m, null, x, 3.6 - Math.abs(Math.sin(x * 0.8)) * 0.25, -11.95); }
+} else if (mo === 7) {
+  seasonName = "Dekorasi 17 Agustus terpasang";
+  for (let x = -11; x <= 11; x += 1.1) { box(0.5, 0.2, 0.02, mat(0xd8261b), null, x, 3.65, -11.95); box(0.5, 0.2, 0.02, mat(0xffffff), null, x, 3.45, -11.95); }
+} else if (today.getFullYear() === 2027 && ((mo === 1 && da >= 8) || (mo === 2 && da <= 20))) {
+  seasonName = "Dekorasi Ramadan & Lebaran terpasang";
+  for (let x = -10; x <= 10; x += 2) { const k = mesh(new THREE.OctahedronGeometry(0.22), mat(0xc9a64a), null, x, 3.3, -11.8); k.scale.set(1, 1.2, 0.6); }
+}
+
+// office cat
+const cat = new THREE.Group(); scene.add(cat);
+const catM = mat(0xe89a4b);
+box(0.24, 0.24, 0.55, catM, cat, 0, 0.32, 0);
+const catHead = new THREE.Group(); catHead.position.set(0, 0.48, 0.3); cat.add(catHead);
+sph(0.15, catM, catHead, 0, 0, 0);
+[-1, 1].forEach(s => mesh(new THREE.ConeGeometry(0.05, 0.12, 4), catM, catHead, 0.08 * s, 0.14, 0));
+[-0.05, 0.05].forEach(x => sph(0.022, mat(0x111111), catHead, x, 0.03, 0.13));
+const catTail = new THREE.Group(); catTail.position.set(0, 0.42, -0.27); cat.add(catTail);
+cyl(0.035, 0.03, 0.45, catM, catTail, 0, 0.2, 0, 8);
+const catLegs = [[-0.08, 0.18], [0.08, 0.18], [-0.08, -0.18], [0.08, -0.18]].map(([x, z]) => { const p = new THREE.Group(); p.position.set(x, 0.22, z); cat.add(p); box(0.07, 0.22, 0.07, catM, p, 0, -0.11, 0); return p; });
+const CAT_SPOTS = [[2, 0.5], [5.5, 1.5], [8.6, -2.2], [-2, 2], [3.5, -1], [11, 0.8], [-5.5, 1.5], [-8.4, -3], [0, -0.5]];
+const catState = { target: new THREE.Vector3(2, 0, 0.5), wait: 2, phase: 0 };
+cat.position.set(-1, 0, 1.5);
+const catAnchor = { el: null };
+
+// ---------- desks + crew ----------
+const HUB = new THREE.Vector3(0, 0, -0.3);
+// each station has its own spot in the office; side = which end of the desk people walk around
+const STATIONS = [
+  { x: -4.5, z: -9,   yaw: 0.25, side: -1, via: [] },          // Rara: research corner, back-left
+  { x: -5,   z: -4,   yaw: 0,    side: -1, via: [] },          // Nara: writer's nook by the cafe
+  { x: 1.5,  z: -9.3, yaw: 0,    side: -1, via: [] },          // Sora: sound booth under the neon
+  { x: 4.5,  z: -5,   yaw: -0.3, side: -1, via: [] },          // Edo: editing bay, middle-right
+  { x: 8.8,  z: -8.3, yaw: -0.3, side: -1, via: [] },          // Uli: upload desk next to the TV
+];
+function decorate(i, g, a) {
+  const D = (w, h, d, c, x, y, z, o) => box(w, h, d, mat(c, o), g, x, y, z);
+  if (i === 0) {        // research: cork board with sticky notes + strings, mini bar chart, globe
+    D(1.9, 1.2, 0.06, 0xc49a6c, 0, 1.9, -1.75); [-0.8, 0.8].forEach(x => D(0.06, 1.3, 0.06, 0x5b4030, x, 0.65, -1.75));
+    [[-0.6, 2.2, 0xffe08a], [-0.1, 2.25, 0x9fd3b5], [0.5, 2.15, 0xf3c6b8], [-0.45, 1.65, 0xb5d6f5], [0.25, 1.7, 0xffe08a], [0.65, 1.6, 0xd9cdf2]]
+      .forEach(([x, y, c]) => D(0.28, 0.28, 0.02, c, x, y, -1.71));
+    const st = box(1.0, 0.012, 0.012, mat(0xd8261b), g, -0.05, 1.95, -1.70); st.rotation.z = -0.5;
+    [0.12, 0.22, 0.34].forEach((h, k) => D(0.08, h, 0.08, [0xffb347, 0xff7ad9, 0x3fd49a][k], 0.55 + k * 0.12, 0.99 + h / 2, 0.15));
+    sph(0.14, mat(0x5aa8ff), g, -0.85, 1.13, 0.4); cyl(0.05, 0.08, 0.06, mat(0x5b4030), g, -0.85, 1.0, 0.4);
+  } else if (i === 1) { // writer: bookshelf, desk lamp, stack of books, notebook
+    D(1.8, 2.0, 0.4, 0x7a5a42, 0, 1.0, -1.75);
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) { const h = 0.3 + ((k * 7 + r) % 4) * 0.05; D(0.13, h, 0.28, [0x5aa8ff, 0xf3c6b8, 0xffe08a, 0x9fd3b5, 0xd9cdf2][(k + r) % 5], -0.75 + k * 0.18, 0.25 + r * 0.62 + h / 2, -1.62); }
+    cyl(0.12, 0.12, 0.03, mat(0x222222), g, 0.85, 1.0, 0.5); const arm = cyl(0.02, 0.02, 0.6, mat(0x222222), g, 0.85, 1.28, 0.42); arm.rotation.x = 0.4;
+    mesh(new THREE.ConeGeometry(0.13, 0.16, 14, 1, true), mat(0xffb347, { side: THREE.DoubleSide }), g, 0.85, 1.55, 0.25); sph(0.05, glowMat(0xfff1c4), g, 0.85, 1.5, 0.25);
+    [0, 1, 2].forEach(k => D(0.36, 0.07, 0.26, [0xd8463b, 0x2f6b57, 0xffe08a][k], -0.8, 1.03 + k * 0.07, 0.35, {}));
+    D(0.3, 0.015, 0.22, 0xfafafa, 0.4, 1.0, -0.05);
+  } else if (i === 2) { // voice: acoustic booth wings, mic on a boom, ON AIR light
+    const foam = mat(0x3b2f5c, { roughness: 1 });
+    box(2.6, 2.4, 0.12, foam, g, 0, 1.2, -1.7);
+    [-1, 1].forEach(sd => { const w = box(0.12, 2.4, 1.2, foam, g, 1.95 * sd, 1.2, -1.15); });
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 6; k++) box(0.3, 0.3, 0.08, mat(0x4a3a73, { roughness: 1 }), g, -0.95 + k * 0.38, 0.4 + r * 0.42, -1.6);
+    cyl(0.02, 0.02, 0.9, mat(0x222222), g, 0.6, 1.4, 0.1); const boom = cyl(0.015, 0.015, 0.6, mat(0x222222), g, 0.4, 1.85, -0.1); boom.rotation.z = 1.1;
+    const mic = cyl(0.06, 0.06, 0.2, mat(0x777777, { metalness: 0.6, roughness: 0.3 }), g, 0.18, 1.75, -0.25); mic.rotation.x = 1.2;
+    const onAir = sign([{ t: "ON AIR", size: 96 }], 0.9, 0.3, { w: 512, h: 170, bg: "#ff2a2a", fg: "#ffffff" }, g, 0, 2.6, -1.63);
+    return { onAirMat: onAir.material };
+  } else if (i === 3) { // editor: second monitor, RGB strip, tower PC, gaming chair wings
+    const m2 = box(0.9, 0.55, 0.05, mat(0x0c0e12), g, 1.0, 1.4, 0.45); m2.rotation.y = -0.5;
+    const s2 = mesh(new THREE.PlaneGeometry(0.82, 0.47), glowMat(0x1c2330), g, 0.99, 1.4, 0.42); s2.rotation.y = PI - 0.5;
+    const rgbMat = new THREE.MeshBasicMaterial({ color: 0x3fd49a });
+    box(2.4, 0.03, 0.03, rgbMat, g, 0, 0.9, -0.26);
+    D(0.3, 0.6, 0.6, 0x15181f, -0.9, 0.3, 0.45); box(0.02, 0.5, 0.02, rgbMat, g, -1.06, 0.3, 0.2);
+    D(0.85, 0.25, 0.12, a.color, 0, 1.4, -1.15);
+    return { rgbMat, s2: s2.material };
+  } else {              // uploader: silver play-button plaque, phone tripod, mini rocket
+    D(0.9, 0.7, 0.05, 0xd9dde3, 0, 2.0, -1.6, { metalness: 0.8, roughness: 0.25 }); D(0.05, 1.7, 0.05, 0x3a3f4a, 0, 0.85, -1.6);
+    const tri = mesh(new THREE.CircleGeometry(0.16, 3), glowMat(0xff3b30), g, 0, 2.0, -1.57);
+    cyl(0.01, 0.01, 0.35, mat(0x222222), g, 0.8, 1.17, 0.35); D(0.12, 0.2, 0.02, 0x15181f, 0.8, 1.42, 0.35);
+    cyl(0.06, 0.06, 0.25, mat(0xffffff), g, -0.85, 1.12, 0.35); mesh(new THREE.ConeGeometry(0.06, 0.12, 12), mat(0xff3b30), g, -0.85, 1.31, 0.35);
+  }
+  return {};
+}
+const V = (x, z) => new THREE.Vector3(x, 0, z);
+const PLACES = {
+  kopi1:    { app: [V(-9.5, -3.3), V(-10.4, -3.3)], yaw: -PI / 2, pose: "stand", where: "kafetaria" },
+  beanbag:  { app: [V(8.6, -2.5), V(9.6, -3.15)],   yaw: 0,       pose: "bean",  where: "ruang santai" },
+  ketoprak: { app: [V(-6.9, 6.0)], yaw: PI / 2,  pose: "stool", where: "gerobak ketoprak", outdoor: true },
+  bakso1:   { app: [V(6.9, 6.5)],  yaw: -PI / 2, pose: "stool", where: "gerobak bakso", outdoor: true },
+  bakso2:   { app: [V(6.9, 5.4)],  yaw: -PI / 2, pose: "stool", where: "gerobak bakso", outdoor: true },
+  cafe1:    { app: [V(-6.8, -8), V(-7.55, -8)],  yaw: -PI / 2, pose: "stool", where: "kafetaria" },
+  cafe2:    { app: [V(-10.0, -8.9), V(-10.0, -8), V(-9.25, -8)], yaw: PI / 2, pose: "stool", where: "kafetaria" },
+  cafe3:    { app: [V(-6.8, 0.5), V(-7.55, 0.5)], yaw: -PI / 2, pose: "stool", where: "kafetaria" },
+};
+const deskColors = [0xf3c6b8, 0xc9e4d6, 0xd9cdf2, 0xffe08a, 0xb5d6f5];
+const labelsEl = document.getElementById("labels");
+function plantMini(g, x, z) { cyl(0.1, 0.08, 0.16, mat(0xd8826b), g, x, 1.07, z, 10); sph(0.16, mat(0x3f8f5a), g, x, 1.25, z); }
+const clickables = [];
+const crew = AGENTS.map((a, i) => {
+  const S = STATIONS[i];
+  const g = new THREE.Group();
+  g.position.set(S.x, 0, S.z); g.rotation.y = S.yaw; scene.add(g); g.updateMatrixWorld(true);
+  box(2.4, 0.08, 1.1, mat(0xf5f1ea), g, 0, 0.95, 0.3);
+  box(0.06, 0.95, 1.0, mat(deskColors[i]), g, -1.15, 0.47, 0.3); box(0.06, 0.95, 1.0, mat(deskColors[i]), g, 1.15, 0.47, 0.3);
+  box(1.2, 0.72, 0.05, mat(0x0c0e12), g, 0, 1.45, 0.62);
+  const screenMat = new THREE.MeshBasicMaterial({ color: a.color });
+  { const scr = mesh(new THREE.PlaneGeometry(1.08, 0.6), screenMat, g, 0, 1.45, 0.59); scr.rotation.y = PI; }
+  sph(0.08, glowMat(a.color), g, 0, 1.45, 0.65);
+  box(0.06, 0.3, 0.06, mat(0x0c0e12), g, 0, 1.08, 0.62);
+  box(0.75, 0.03, 0.24, mat(0x2a2f3a), g, 0, 1.0, -0.08);
+  cyl(0.07, 0.06, 0.16, mat(a.color), g, 0.85, 1.07, 0.1, 10);
+  const deco = decorate(i, g, a);
+  const glow = new THREE.PointLight(a.color, 0.7, 3); glow.position.set(0, 1.5, 0.1); g.add(glow);
+  const chairM = mat(deskColors[(i + 2) % 5]);
+  box(0.75, 0.1, 0.75, chairM, g, 0, 0.45, -0.75);
+  box(0.75, 0.75, 0.1, chairM, g, 0, 0.9, -1.12);
+  cyl(0.04, 0.04, 0.4, mat(0x222222), g, 0, 0.2, -0.75, 8);
+
+  const person = makePerson(a.color, a.hair, a.acc);
+  const orbMat = new THREE.MeshBasicMaterial({ color: STATUS_COLOR.idle });
+  const orb = mesh(new THREE.OctahedronGeometry(0.13), orbMat, person.root, 0, 2.6, 0); orb.castShadow = false;
+  const phone = box(0.13, 0.22, 0.025, mat(0x15181f), person.arms[1], 0, -0.66, 0.07); phone.visible = false;
+  const paper = box(0.24, 0.02, 0.32, mat(0xffffff, { emissive: 0x777777 }), person.arms[1], 0, -0.68, 0.12); paper.visible = false;
+  [-0.08, -0.03, 0.02, 0.07].forEach(z => box(0.16, 0.022, 0.012, mat(a.color), paper, 0, 0.001, z));
+  mesh(new THREE.PlaneGeometry(0.11, 0.19), glowMat(0xffb347), phone, 0, 0, -0.014).rotation.y = PI;
+
+  const L = (x, z) => g.localToWorld(new THREE.Vector3(x, 0, z)).setY(0);
+  const side = S.side, via = S.via.map(([x, z]) => V(x, z));
+  const deskKey = "desk" + i;
+  PLACES[deskKey] = { app: [...via, L(1.55 * side, 1.6), L(1.55 * side, -0.75), L(0, -0.75)], yaw: S.yaw, pose: "sit", where: "meja" };
+  // hand-off spot: standing beside this desk's chair, facing the person sitting there
+  const hs = L(0.95 * side, -0.3), seatW = L(0, -0.75);
+  PLACES["hand" + i] = { app: [...via, L(1.55 * side, 1.6), L(1.55 * side, -0.3), hs], yaw: Math.atan2(seatW.x - hs.x, seatW.z - hs.z), pose: "stand", where: `meja ${a.name}` };
+  // station zone: rounded rug, hanging number sign, pendant lamp
+  { const zr = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), mat(a.color, { roughness: 1, transparent: true, opacity: 0.28 })); zr.rotation.x = -PI / 2; zr.position.set(0, 0.015, -0.1); g.add(zr); }
+  [-0.7, 0.7].forEach(x => cyl(0.008, 0.008, 0.8, frameM, g, x, 4.0, -0.3, 4));
+  sign([{ t: `0${i + 1}`, size: 120, color: hex(a.color) }, { t: a.role.toUpperCase(), size: 54, weight: 600 }], 1.7, 0.75, { w: 680, h: 300, bg: "#151a24", fg: "#f2f4f8" }, g, 0, 3.25, -0.3, PI);
+  sign([{ t: `0${i + 1}`, size: 120, color: hex(a.color) }, { t: a.role.toUpperCase(), size: 54, weight: 600 }], 1.7, 0.75, { w: 680, h: 300, bg: "#151a24", fg: "#f2f4f8" }, g, 0, 3.25, -0.29, 0);
+  mesh(new THREE.ConeGeometry(0.28, 0.22, 20, 1, true), mat(a.color, { side: THREE.DoubleSide }), g, 0, 2.35, 0.3);
+  cyl(0.006, 0.006, 1.3, frameM, g, 0, 3.1, 0.3, 4);
+  sph(0.07, glowMat(0xfff1d0), g, 0, 2.28, 0.3);
+  const deskPaper = box(0.3, 0.02, 0.4, mat(0xffffff), g, -0.55, 1.0, -0.02); deskPaper.rotation.y = 0.25; deskPaper.visible = false;
+  const start = PLACES[a.hang];
+  person.root.position.copy(start.app[start.app.length - 1]); person.root.rotation.y = start.yaw;
+
+  const tag = document.createElement("div"); tag.className = "tag";
+  tag.innerHTML = `<div class="say"></div><b>${a.name} · ${a.role}</b><span class="st"></span><div class="bar"><i></i></div>`;
+  labelsEl.appendChild(tag);
+  const c = { ...a, i, g, side, deco, person, phone, paper, deskPaper, handoff: false, giving: false, receiving: false, awaiting: false, orb, orbMat, screenMat, glow, tag, say: tag.querySelector(".say"), sayT: 0, deskKey,
+    dest: a.hang, path: [], pi: 0, departBack: [], moving: false, status: "idle", progress: 0, task: HANG[a.hang].msg,
+    celebrate: 0, walkPhase: 0, hipY: 0.9, jobs: 0, lastOut: "Belum ada", nextChat: 4 + Math.random() * 8, tw: 110, th: 46 };
+  person.root.traverse(o => { if (o.isMesh) { o.userData.crew = c; clickables.push(o); } });
+  return c;
+});
+// ---------- obstacles + direct walking (line-of-sight path smoothing) ----------
+const OBST = [];
+const ob = (cx, cz, hx, hz, yaw = 0) => OBST.push({ cx, cz, hx, hz, yaw });
+crew.forEach(c => {
+  const w = c.g.localToWorld(new THREE.Vector3(0, 0, -0.15)); ob(w.x, w.z, 1.2, 1.05, c.g.rotation.y);          // desk + chair
+  const b = c.g.localToWorld(new THREE.Vector3(0, 0, -1.7));  ob(b.x, b.z, c.i === 2 ? 2.0 : 1.0, 0.2, c.g.rotation.y); // backdrop props
+  if (c.i === 2) [-1.95, 1.95].forEach(x => { const q = c.g.localToWorld(new THREE.Vector3(x, 0, -1.15)); ob(q.x, q.z, 0.08, 0.6, c.g.rotation.y); });
+});
+ob(-11.6, -4, 0.6, 3.6);                                       // cafe counter
+[-5.2, -3.3, -1.4].forEach(z => ob(-10.6, z, 0.2, 0.2));       // bar stools
+[[-8.4, -8], [-8.4, 0.5]].forEach(([x, z]) => ob(x, z, 1.1, 0.4)); // cafe tables + chairs
+[[8.3, -1.0], [10.8, -1.2], [9.6, -3.4]].forEach(([x, z]) => ob(x, z, 0.6, 0.6)); // bean bags
+ob(9.6, -1.9, 0.5, 0.5);                                       // coffee table
+ob(11.6, -9.3, 0.9, 0.9);                                      // tree
+ob(-7.3, 4, 5.7, 0.08); ob(7.3, 4, 5.7, 0.08);                 // glass front wall (door gap in the middle)
+ob(-5, 6.15, 1.15, 0.5); ob(5, 6.15, 1.15, 0.5);               // carts
+ob(BOARD.x, BOARD.z, 1.15, 0.35, BOARD.yaw);                     // whiteboard
+function segBlocked(a, b, r = 0.28) {
+  for (const o of OBST) {
+    const cs = Math.cos(o.yaw), sn = Math.sin(o.yaw);
+    const ax = (a.x - o.cx) * cs - (a.z - o.cz) * sn, az = (a.x - o.cx) * sn + (a.z - o.cz) * cs;
+    const bx = (b.x - o.cx) * cs - (b.z - o.cz) * sn, bz = (b.x - o.cx) * sn + (b.z - o.cz) * cs;
+    let t0 = 0, t1 = 1, ok = true;
+    for (const [p, d, h] of [[ax, bx - ax, o.hx + r], [az, bz - az, o.hz + r]]) {
+      if (Math.abs(d) < 1e-9) { if (p < -h || p > h) { ok = false; break; } }
+      else { let u0 = (-h - p) / d, u1 = (h - p) / d; if (u0 > u1) [u0, u1] = [u1, u0]; t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) { ok = false; break; } }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+function insideAny(p, r = 0.25) {
+  return OBST.some(o => { const cs = Math.cos(o.yaw), sn = Math.sin(o.yaw), x = (p.x - o.cx) * cs - (p.z - o.cz) * sn, z = (p.x - o.cx) * sn + (p.z - o.cz) * cs; return Math.abs(x) < o.hx + r && Math.abs(z) < o.hz + r; });
+}
+// visibility graph over obstacle corners, so people walk the shortest way around furniture
+const NAV = [];
+OBST.forEach(o => { const cs = Math.cos(o.yaw), sn = Math.sin(o.yaw);
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => { const lx = sx * (o.hx + 0.42), lz = sz * (o.hz + 0.42);
+    const p = new THREE.Vector3(o.cx + lx * cs + lz * sn, 0, o.cz - lx * sn + lz * cs);
+    if (p.x > -12.7 && p.x < 12.7 && p.z > -11.7 && p.z < 7.3 && !insideAny(p, 0.3)) NAV.push(p); }); });
+const NAV_ADJ = NAV.map((a, i) => NAV.map((b, j) => (i !== j && !segBlocked(a, b)) ? a.distanceTo(b) : 0));
+function plan(a, b) {
+  const n = NAV.length, A = n, B = n + 1, pts = [...NAV, a, b];
+  const edge = (i, j) => { if (i < n && j < n) return NAV_ADJ[i][j]; return segBlocked(pts[i], pts[j]) ? 0 : pts[i].distanceTo(pts[j]); };
+  const dist = new Array(n + 2).fill(Infinity), prev = new Array(n + 2).fill(-1), done = new Array(n + 2).fill(false);
+  dist[A] = 0;
+  for (;;) {
+    let u = -1; for (let i = 0; i < n + 2; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0 || dist[u] === Infinity) return null;
+    if (u === B) break; done[u] = true;
+    for (let v = 0; v < n + 2; v++) { if (done[v] || v === u) continue; const w = edge(u, v); if (w && dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; } }
+  }
+  const out = []; for (let v = prev[B]; v !== A && v >= 0; v = prev[v]) out.unshift(pts[v]);
+  return out;
+}
+// fill blocked legs with a planned detour (legs that start or end inside furniture, like sitting down, stay as designed)
+function route(raw) {
+  const out = [raw[0]];
+  for (let k = 1; k < raw.length; k++) {
+    const a = out[out.length - 1], b = raw[k];
+    if (segBlocked(a, b) && !insideAny(a) && !insideAny(b)) { const d = plan(a, b); if (d) out.push(...d); }
+    out.push(b);
+  }
+  return smooth(out);
+}
+// keep the planned waypoints only where a straight line would hit something
+function smooth(pts) {
+  const out = [pts[0]]; let i = 0;
+  while (i < pts.length - 1) {
+    let j = pts.length - 1;
+    while (j > i + 1 && segBlocked(pts[i], pts[j])) j--;
+    out.push(pts[j]); i = j;
+  }
+  return out;
+}
+const isSeated = c => !c.moving && c.dest === c.deskKey;
+// floor trail: dots along the real hand-off walking routes, coloured by who walks them
+{ const dotGeo = new THREE.CircleGeometry(0.08, 10);
+  const trail = (pts, col) => { for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1], n = Math.max(1, Math.floor(a.distanceTo(b) / 0.5));
+    for (let j = 0; j < n; j++) { const d = new THREE.Mesh(dotGeo, glowMat(col)); d.rotation.x = -PI / 2; d.position.lerpVectors(a, b, j / n).setY(0.02); scene.add(d); } } };
+  crew.forEach((c, k) => {
+    const back = PLACES[c.deskKey].app.slice().reverse().slice(1);
+    if (k < crew.length - 1) trail(route([...back, ...PLACES["hand" + (k + 1)].app]), c.color);
+    else trail([back[0], V(8.0, -11.3)], c.color);
+  }); }
+const handoffs = [];
+function startHandoff(i) {
+  const g = crew[i], r = crew[i + 1]; if (!r) return;
+  g.handoff = true; g.paper.visible = true; goTo(g, "hand" + (i + 1));
+  speak(g, `Aku anterin ke ${r.name} ya`, 2.5);
+  handoffs.push({ g, r, phase: "walk", t: 0, sim: !live });
+}
+function updateHandoffs(dt) {
+  for (let k = handoffs.length - 1; k >= 0; k--) {
+    const h = handoffs[k], { g, r } = h;
+    if (h.phase === "walk" && !g.moving && g.dest === "hand" + r.i) {
+      h.phase = "give"; h.t = 1.6; g.giving = true; r.receiving = true;
+      speak(g, rnd(["Ini hasilnya, cek ya!", `Giliranmu, ${r.name}!`, "Fresh dari meja aku"]), 2.2); blip();
+    } else if (h.phase === "give") {
+      h.t -= dt;
+      if (h.t < 0.8 && g.paper.visible) { g.paper.visible = false; r.paper.visible = true; speak(r, rnd(["Makasih! Langsung aku kerjain", "Siap, diterima!", "Mantap, gas!"]), 2.2); }
+      if (h.t <= 0) {
+        r.paper.visible = false; r.deskPaper.visible = true; g.giving = false; r.receiving = false;
+        h.phase = "return"; goTo(g, g.deskKey);
+        if (h.sim) pause = 0.3;
+      }
+    } else if (h.phase === "return" && !g.moving) { g.handoff = false; handoffs.splice(k, 1); }
+  }
+}
+const hangKey = c => (raining && RAIN_ALT[c.hang]) ? RAIN_ALT[c.hang] : c.hang;
+function goTo(c, key) {
+  if (key === c.dest) return;
+  const to = PLACES[key].app;
+  if (!c.moving) c.departBack = PLACES[c.dest].app.slice().reverse().slice(1);
+  const here = c.person.root.position.clone().setY(0);
+  c.path = route([here, ...c.departBack, ...to]).slice(1); c.pi = 0;
+  c.dest = key; c.moving = true;
+}
+
+// speech bubbles
+function speak(c, text, secs = 3.2) { c.say.textContent = text; c.say.classList.add("on"); c.sayT = secs; }
+const vendorAnchors = vendors.map(v => { const el = document.createElement("div"); el.className = "anchor"; el.innerHTML = '<div class="say"></div>'; labelsEl.appendChild(el); v.el = el; v.say = el.firstChild; v.sayT = 0; v.next = 6 + Math.random() * 10; return v; });
+catAnchor.el = document.createElement("div"); catAnchor.el.className = "anchor"; catAnchor.el.innerHTML = '<div class="say"></div>'; labelsEl.appendChild(catAnchor.el);
+catAnchor.say = catAnchor.el.firstChild; catAnchor.sayT = 0;
+
+// package + confetti
+const pkg = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe9a8, emissiveIntensity: 0.8 }));
+pkg.visible = false; scene.add(pkg);
+let flight = null;
+const deskTop = c => c.g.localToWorld(new THREE.Vector3(0, 1.2, 0.3));
+function fly(fromIdx, toIdx) { flight = { from: deskTop(crew[fromIdx]), to: toIdx == null ? screenPos.clone() : deskTop(crew[toIdx]), t: 0, up: toIdx == null }; pkg.visible = true; }
+const CONF_N = 220, confGeo = new THREE.PlaneGeometry(0.12, 0.07);
+const confetti = new THREE.InstancedMesh(confGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONF_N);
+const confData = Array.from({ length: CONF_N }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Euler(), life: 0 }));
+const confCols = [0xff5a4e, 0xffe08a, 0x5aa8ff, 0x3fd49a, 0xc38bff, 0xff7ad9].map(c => new THREE.Color(c));
+for (let i = 0; i < CONF_N; i++) confetti.setColorAt(i, confCols[i % confCols.length]);
+confetti.count = 0; scene.add(confetti);
+const dummy = new THREE.Object3D();
+function burst() {
+  confData.forEach((d, i) => { d.p.set(lerp(-4, 9, Math.random()), 3.6 + Math.random(), lerp(-11, -2, Math.random())); d.v.set((Math.random() - .5) * 4, 2 + Math.random() * 4, (Math.random() - .3) * 4); d.r.set(Math.random() * 6, Math.random() * 6, 0); d.life = 3 + Math.random() * 1.5; });
+  confetti.count = CONF_N;
+}
+
+// ---------- sound (WebAudio, synthesized) ----------
+let AC = null, master = null, soundOn = false, rainGain = null, motorGain = null;
+function initAudio() {
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination);
+  const buf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  AC.noise = buf;
+  const rn = AC.createBufferSource(); rn.buffer = buf; rn.loop = true;
+  const rf = AC.createBiquadFilter(); rf.type = "lowpass"; rf.frequency.value = 1400;
+  rainGain = AC.createGain(); rainGain.gain.value = 0; rn.connect(rf).connect(rainGain).connect(master); rn.start();
+  const mo = AC.createOscillator(); mo.type = "sawtooth"; mo.frequency.value = 62;
+  const mf = AC.createBiquadFilter(); mf.type = "lowpass"; mf.frequency.value = 300;
+  motorGain = AC.createGain(); motorGain.gain.value = 0; mo.connect(mf).connect(motorGain).connect(master); mo.start();
+}
+function tone(freq, dur = 0.25, vol = 0.2, type = "sine", delay = 0) {
+  if (!soundOn) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function tick() {
+  if (!soundOn) return;
+  const s = AC.createBufferSource(); s.buffer = AC.noise; const f = AC.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2500 + Math.random() * 1500;
+  const g = AC.createGain(), t = AC.currentTime; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 0.04);
+}
+function hiss(dur = 1.2) {
+  if (!soundOn) return;
+  const s = AC.createBufferSource(); s.buffer = AC.noise; const f = AC.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 3000;
+  const g = AC.createGain(), t = AC.currentTime; g.gain.setValueAtTime(0.0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.2); g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur);
+}
+const ting = () => { tone(2100, 0.35, 0.12, "triangle"); tone(2100, 0.35, 0.12, "triangle", 0.18); };
+const cring = () => [880, 1320, 1760, 2640].forEach((f, i) => tone(f, 0.4, 0.12, "triangle", i * 0.07));
+const blip = () => tone(660, 0.08, 0.05, "sine");
+const errBuzz = () => { tone(180, 0.3, 0.12, "square"); tone(150, 0.3, 0.12, "square", 0.32); };
+const meow = () => { if (!soundOn) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1000, t + 0.15); o.frequency.linearRampToValueAtTime(500, t + 0.5); g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55); o.connect(g).connect(master); o.start(t); o.stop(t + 0.6); };
+
+// ---------- UI ----------
+const listEl = document.getElementById("agentList");
+listEl.innerHTML = crew.map(c => `
+  <div class="agent" data-id="${c.id}" tabindex="0" role="button" aria-label="Lihat detail ${c.name}">
+    <span class="sw" style="background:${hex(c.color)}"></span>
+    <span class="nm">${c.name} <span class="role">· ${c.role}</span></span>
+    <span class="pill s-idle">Istirahat</span>
+    <span class="task">–</span>
+  </div>`).join("");
+listEl.querySelectorAll(".agent").forEach(row => {
+  const open = () => focusOn(crew.find(c => c.id === row.dataset.id));
+  row.onclick = open; row.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+});
+const logEl = document.getElementById("log");
+const fmtTime = d => d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function log(msg, when = new Date()) {
+  const li = document.createElement("li"); li.innerHTML = `<time>${fmtTime(when)}</time>`; li.appendChild(document.createTextNode(msg));
+  logEl.prepend(li); while (logEl.children.length > 60) logEl.lastChild.remove();
+}
+function taskText(c) {
+  if (c.giving) return "Menyerahkan hasil kerja";
+  if (c.moving && c.dest.startsWith("hand")) return `Mengantar hasil ke ${PLACES[c.dest].where}`;
+  if (c.moving) return c.dest === c.deskKey ? "Jalan balik ke meja" : `Jalan ke ${PLACES[c.dest].where}`;
+  return c.task || "–";
+}
+function setStatus(c, status, task, progress) {
+  const changed = c.status !== status;
+  c.status = status; if (task != null) c.task = task; if (progress != null) c.progress = progress;
+  if (changed && status === "done") c.celebrate = 1.6;
+  if (status === "done") c.deskPaper.visible = false;
+  if (c.handoff && status !== "idle") { /* keep walking the paper over */ }
+  else if (status === "idle") { c.handoff = false; c.paper.visible = false; const hk = hangKey(c); c.task = HANG[hk].msg; goTo(c, hk); }
+  else goTo(c, c.deskKey);
+  c.awaiting = status === "queued" && /persetujuan/i.test(c.task || "");
+  c.phone.visible = c.awaiting;
+  c.orbMat.color.setHex(c.awaiting ? 0xffb347 : STATUS_COLOR[status]);
+  c.screenMat.color.setHex(status === "working" ? c.color : status === "error" ? 0xff5a4e : c.awaiting ? 0xffb347 : 0x1c2330);
+  c.glow.intensity = status === "working" ? 1.0 : status === "error" ? 1.3 : 0.15;
+  c.glow.color.setHex(status === "error" ? 0xff5a4e : c.color);
+  renderRow(c);
+}
+function renderRow(c) {
+  const row = listEl.querySelector(`[data-id="${c.id}"]`);
+  const pill = row.querySelector(".pill");
+  pill.className = "pill s-" + c.status; pill.textContent = c.awaiting ? "Tunggu ACC" : STATUS_LABEL[c.status];
+  row.querySelector(".task").textContent = taskText(c);
+  c.tag.querySelector(".st").textContent = (c.moving ? "Jalan" : c.awaiting ? "Menunggu persetujuan" : STATUS_LABEL[c.status]) + (c.status === "working" && !c.moving ? ` · ${Math.round(c.progress * 100)}%` : "");
+  c.tag.classList.toggle("mini", c.status === "queued" && !c.awaiting && !c.moving);
+  const bar = c.tag.querySelector(".bar i");
+  bar.style.width = (c.status === "done" ? 100 : c.progress * 100) + "%";
+  bar.style.background = hex(STATUS_COLOR[c.status]);
+  if (focused === c) renderCard();
+}
+
+// detail card + camera focus
+const card = document.getElementById("card");
+let focused = null, camTween = null;
+function renderCard() {
+  const c = focused; if (!c) return;
+  document.getElementById("cSw").style.background = hex(c.color);
+  document.getElementById("cName").textContent = c.name;
+  document.getElementById("cRole").textContent = c.role;
+  const st = document.getElementById("cStatus"); st.className = "pill s-" + c.status; st.textContent = c.moving ? "Jalan" : STATUS_LABEL[c.status];
+  document.getElementById("cTask").textContent = taskText(c);
+  document.getElementById("cOut").textContent = c.lastOut;
+  document.getElementById("cCount").textContent = c.jobs + " video";
+  document.getElementById("cFav").textContent = c.fav;
+}
+function focusOn(c) {
+  focused = c; card.hidden = false; renderCard();
+  const tgt = c.person.root.position.clone().setY(1.3);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camTween = { fromP: camera.position.clone(), fromT: controls.target.clone(), toP: tgt.clone().addScaledVector(dir, 8).setY(Math.max(4.5, tgt.y + 4.5)), toT: tgt, t: 0, follow: c };
+  blip();
+}
+function unfocus() {
+  focused = null; card.hidden = true;
+  camTween = { fromP: camera.position.clone(), fromT: controls.target.clone(), toP: HOME_POS.clone(), toT: HOME_TGT.clone(), t: 0, follow: null };
+}
+document.getElementById("cardClose").onclick = unfocus;
+addEventListener("keydown", e => { if (e.key === "Escape" && focused) unfocus(); });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const catHit = ray.intersectObject(cat, true)[0];
+  const hit = ray.intersectObjects(clickables, false)[0];
+  if (catHit && (!hit || catHit.distance < hit.distance)) { catAnchor.say.textContent = rnd(["Meong~", "Mrrr… elus dong", "Meong! Mana ikannya?"]); catAnchor.say.classList.add("on"); catAnchor.sayT = 2.5; meow(); return; }
+  const boardHit = ray.intersectObject(boardGroup, true)[0];
+  if (boardHit && (!hit || boardHit.distance < hit.distance)) {
+    focused = null; card.hidden = true;
+    const tgt = new THREE.Vector3(BOARD.x, 1.75, BOARD.z);
+    camTween = { fromP: camera.position.clone(), fromT: controls.target.clone(), toP: tgt.clone().add(new THREE.Vector3(Math.sin(BOARD.yaw) * 3.6, 0.4, Math.cos(BOARD.yaw) * 3.6)), toT: tgt, t: 0, follow: null };
+    blip(); return;
+  }
+  if (hit) focusOn(hit.object.userData.crew);
+  else if (focused || camera.position.distanceTo(HOME_POS) > 2) unfocus();   // click empty floor to zoom back out
+});
+
+// ---------- mock simulation ----------
+let speed = 1, step = -1, stepT = 0, runStart = 0, posted = 0, live = false, failNext = false, runId = "", run = { title: TOPICS[0] };
+const runIdEl = document.getElementById("runId"), runStepEl = document.getElementById("runStep"), runDurEl = document.getElementById("runDur"), runCountEl = document.getElementById("runCount");
+let pause = 0, approvalT = 0, pendingRetry = false, breakT = -1, topicIdx = Math.floor(Math.random() * TOPICS.length);
+function newRun() {
+  const d = new Date();
+  runId = d.toISOString().slice(0, 10) + "-" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+  run = { title: TOPICS[topicIdx++ % TOPICS.length] };
+  runIdEl.textContent = runId;
+  breakT = -1; pause = 0; approvalT = 0; pendingRetry = false;
+  handoffs.length = 0;
+  crew.forEach(c => { c.handoff = c.giving = c.receiving = false; c.paper.visible = false; c.deskPaper.visible = false; });
+  crew[0].deskPaper.visible = true;
+  crew.forEach(c => { setStatus(c, "queued", "Menunggu giliran", 0); if (!isSeated(c)) speak(c, rnd(["Yuk balik kerja!", "Oke, otw meja", "Gas, produksi mulai!"]), 2.5); });
+  step = 0; stepT = 0; runStart = performance.now();
+  setStatus(crew[0], "working", crew[0].work, 0);
+  log(`Produksi ${runId} dimulai, semua balik ke meja`);
+}
+function simTick(dt) {
+  if (live) return;
+  if (breakT >= 0) { breakT -= dt; if (breakT < 0) newRun(); return; }
+  if (step < 0) return;
+  if (handoffs.some(h => h.sim && h.phase !== "return")) return;
+  if (pause > 0) { pause -= dt; if (pause <= 0) afterPause(); return; }
+  const c = crew[step];
+  if (c.status === "done") return;
+  if (approvalT > 0) { approvalT -= dt; if (approvalT <= 0) { log("Pemilik channel menyetujui video"); speak(c, "Di-ACC! Upload sekarang", 2.5); setStatus(c, "working", c.work, 0); } return; }
+  if (c.status === "error" || !isSeated(c)) return;
+  if (stepT === 0) { log(`${c.name}: ${c.work}`); speak(c, rnd(c.startSay)); }
+  stepT += dt;
+  const p = Math.min(stepT / c.dur, 1);
+  if (failNext && p > 0.45) {
+    failNext = false;
+    setStatus(c, "error", "Gagal: kuota API habis. Coba lagi dalam 5 detik", p);
+    log(`${c.name}: error, kuota API habis. Coba ulang otomatis`);
+    speak(c, "Waduh, kuota API habis…", 4); errBuzz();
+    pause = 5; pendingRetry = true; return;
+  }
+  setStatus(c, "working", c.work, p);
+  if (p >= 1) {
+    c.lastOut = c.out(run); c.jobs++;
+    setStatus(c, "done", c.lastOut, 1);
+    log(`${c.name}: ${c.lastOut}`);
+    speak(c, c.doneSay(run), 3.5); blip();
+    if (step < crew.length - 1) startHandoff(step);
+    else { fly(step, null); pause = 2.2; }
+  }
+}
+function afterPause() {
+  if (pendingRetry) { pendingRetry = false; stepT = 0; setStatus(crew[step], "working", crew[step].work, 0); speak(crew[step], "Oke, coba lagi ya"); log(`${crew[step].name}: mencoba lagi`); return; }
+  step++;
+  if (step === crew.length - 1) {
+    const c = crew[step]; stepT = 0; approvalT = 5;
+    setStatus(c, "queued", "Menunggu persetujuan pemilik channel", 0);
+    log(`${c.name}: video siap, menunggu persetujuan pemilik channel`); speak(c, "Bos, videonya udah siap. ACC ya!", 3.5); blip();
+  } else if (step < crew.length) { stepT = 0; setStatus(crew[step], "working", crew[step].work, 0); }
+  else {
+    posted++; runCountEl.textContent = posted;
+    published(run.title);
+    log(`Selesai. “${run.title}” sudah tayang`);
+    step = -1; breakT = 28;
+    crew.forEach(c => { if (isSeated(c)) c.celebrate = 2.2; });
+    if (Math.random() < 0.3) setTimeout(() => setRain(true), 6000 / speed);
+    setTimeout(() => { if (live || step >= 0) return; crew.forEach(c => { setStatus(c, "idle", null, 0); log(`${c.name}: ${c.task.toLowerCase()}`); }); }, 3000 / speed);
+  }
+}
+function published(title) {
+  latest = title; views = 0; flash = 1.5; burst(); cring(); drawTV();
+  document.getElementById("runLatest").textContent = title;
+}
+function setRain(on) {
+  if (raining === on) return;
+  raining = on; rainTimer = on ? 30 : 0;
+  const b = document.getElementById("btnRain"); b.setAttribute("aria-pressed", on); b.textContent = on ? "Hujan: ya" : "Hujan";
+  document.getElementById("runWeather").textContent = on ? "Hujan" : "Cerah";
+  log(on ? "Hujan turun, yang di luar lari masuk" : "Hujan reda");
+  crew.forEach(c => {
+    if (c.status !== "idle") return;
+    const hk = hangKey(c);
+    if (hk !== c.dest) { goTo(c, hk); c.task = HANG[hk].msg; if (on) speak(c, rnd(["Wah hujan! Masuk, masuk!", "Aduh, baksonya kehujanan!", "Lari, lari!"]), 2.5); }
+  });
+}
+
+document.getElementById("btnRun").onclick = () => { if (!live) newRun(); };
+document.getElementById("btnErr").onclick = () => { if (!live) { failNext = true; if (step < 0) newRun(); } };
+const speeds = [1, 2, 4];
+document.getElementById("btnSpeed").onclick = e => { speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length]; e.target.textContent = `Kecepatan ${speed}×`; };
+document.getElementById("btnRain").onclick = () => setRain(!raining);
+let fastTime = false, timeOffset = 0;
+document.getElementById("btnTime").onclick = e => { fastTime = !fastTime; e.target.setAttribute("aria-pressed", fastTime); e.target.textContent = fastTime ? "Waktu: cepat" : "Percepat waktu"; if (!fastTime) timeOffset = 0; };
+document.getElementById("btnSound").onclick = e => {
+  if (!AC) { try { initAudio(); } catch (err) { e.target.textContent = "Suara tidak didukung"; return; } }
+  soundOn = !soundOn; if (soundOn) AC.resume();
+  master.gain.value = soundOn ? 0.5 : 0;
+  e.target.setAttribute("aria-pressed", soundOn); e.target.textContent = soundOn ? "Suara: nyala" : "Suara: mati";
+  if (soundOn) blip();
+};
+
+// ---------- live mode ----------
+const SAMPLE = {
+  run_id: "2026-11-27-0700", updated_at: "2026-11-27T07:03:12+07:00",
+  agents: [
+    { id: "riset",  status: "done",    task: "Topik: Resep Es Kopi Susu Viral", progress: 1 },
+    { id: "naskah", status: "working", task: "Menulis naskah 45 detik", progress: 0.4 },
+    { id: "suara",  status: "queued",  task: "", progress: 0 },
+    { id: "editor", status: "queued",  task: "", progress: 0 },
+    { id: "upload", status: "queued",  task: "", progress: 0 }
+  ],
+  log: [ { t: "2026-11-27T07:01:05+07:00", agent: "riset", msg: "3 ide topik terpilih" } ],
+  latest_video: { title: "Resep Es Kopi Susu Viral dalam 1 Menit", views: 1530 },
+  posted_total: 12,
+  pelajaran: { diperbarui: "2026-11-29T09:00:00+07:00", poin: ["Hook 3 detik pertama paling menentukan", "Judul pakai angka lebih banyak diklik", "Durasi 30–40 detik paling ditonton"], video_dianalisis: 12 }
+};
+document.getElementById("fmt").textContent = JSON.stringify(SAMPLE, null, 2);
+let lastLogT = "";
+function applyStatus(s) {
+  live = true; step = -1; breakT = -1;
+  const b = document.getElementById("srcBadge"); b.textContent = "Live"; b.style.cssText = "color:var(--ok);border:1px solid var(--ok)";
+  ["btnRun", "btnErr", "btnSpeed"].forEach(id => document.getElementById(id).hidden = true);
+  runIdEl.textContent = s.run_id || "–";
+  if (s.posted_total != null) { posted = s.posted_total; runCountEl.textContent = posted; }
+  (s.agents || []).forEach(a => { const c = crew.find(x => x.id === a.id); if (!c) return; const st = STATUS_LABEL[a.status] ? a.status : "idle";
+    if (st === "done" && c.status === "working" && c.i < crew.length - 1 && !c.handoff) setTimeout(() => startHandoff(c.i), 0); if (st === "done" && a.task) c.lastOut = a.task; if (st !== c.status && st === "working") speak(c, rnd(c.startSay)); setStatus(c, st, a.task || "", a.progress || 0); });
+  if (s.pelajaran && s.pelajaran.diperbarui !== boardStamp) {
+    if (boardStamp) speak(crew[0], "Pelajaran minggu ini udah aku tulis di papan!", 3.5);
+    boardStamp = s.pelajaran.diperbarui; drawBoard(s.pelajaran);
+  }
+  if (s.latest_video) { if (s.latest_video.title !== latest) published(s.latest_video.title); views = s.latest_video.views || views; drawTV(); }
+  (s.log || []).filter(l => l.t > lastLogT).forEach(l => { const c = crew.find(x => x.id === l.agent); log(`${c ? c.name + ": " : ""}${l.msg}`, new Date(l.t)); });
+  if (s.log && s.log.length) lastLogT = s.log[s.log.length - 1].t;
+}
+async function poll() { try { const r = await fetch("status.json?ts=" + Date.now(), { cache: "no-store" }); if (r.ok) applyStatus(await r.json()); } catch (e) {} }
+poll(); setInterval(poll, 15000);
+
+// ---------- day / night from Jakarta time ----------
+const clockEl = document.getElementById("clock");
+function jakartaHour() {
+  const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+  const h = +p.find(x => x.type === "hour").value % 24, m = +p.find(x => x.type === "minute").value;
+  return h + m / 60;
+}
+const SKY = [ // hour, sky colour, sun intensity, hemi intensity, lamps 0..1
+  [0, 0x0d1324, 0.08, 0.32, 1], [4.5, 0x0d1324, 0.08, 0.32, 1], [5.8, 0xf2a98c, 0.35, 0.5, 0.6], [7, 0x9cc8f0, 0.85, 0.75, 0],
+  [15.5, 0x9cc8f0, 0.85, 0.75, 0], [17.3, 0xf08a5d, 0.5, 0.55, 0.5], [18.5, 0x2a2350, 0.15, 0.4, 1], [24, 0x0d1324, 0.08, 0.32, 1]];
+const cA = new THREE.Color(), cB = new THREE.Color();
+let hourNow = 12;
+function applySky(h) {
+  let i = 0; while (i < SKY.length - 2 && h >= SKY[i + 1][0]) i++;
+  const a = SKY[i], b = SKY[i + 1], k = (h - a[0]) / (b[0] - a[0] || 1);
+  cA.setHex(a[1]); cB.setHex(b[1]); cA.lerp(cB, k);
+  const rainDim = 1 - rainAmt * 0.35;
+  scene.background.copy(cA).multiplyScalar(rainDim); scene.fog.color.copy(scene.background);
+  windowMats.forEach(m => m.color.copy(cA).multiplyScalar(0.8));
+  const sunI = lerp(a[2], b[2], k) * rainDim, lamp = Math.max(lerp(a[4], b[4], k), rainAmt * 0.6);
+  sun.intensity = sunI; hemi.intensity = lerp(a[3], b[3], k) * rainDim;
+  const day = h > 6 && h < 18.3;
+  const ang = day ? ((h - 6) / 12.3) * PI : 0;
+  sun.position.set(day ? -Math.cos(ang) * 18 : 6, day ? Math.max(4, Math.sin(ang) * 20) : 16, day ? 10 : 8);
+  sun.color.setHex(day ? (h < 8 || h > 16.5 ? 0xffb37a : 0xfff3e0) : 0x9fb6ff);
+  lamps.forEach(l => l.intensity = 1.2 * lamp); cafeLight.intensity = 0.5 + 0.7 * lamp; neonLight.intensity = 0.3 + 0.8 * lamp;
+  lampBulbs.forEach(m => m.color.setHex(lamp > 0.3 ? 0xffe1a8 : 0x8a8a80));
+  starMat.opacity = Math.max(0, lamp - 0.2) * (1 - rainAmt);
+  const label = h < 4.5 ? "dini hari" : h < 10 ? "pagi" : h < 15 ? "siang" : h < 18.3 ? "sore" : "malam";
+  const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+  clockEl.innerHTML = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")} WIB<span>${label}${raining ? " · hujan" : ""}</span>`;
+}
+
+// ---------- render loop ----------
+function resize() { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(host); resize();
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+let last = performance.now(), uiTick = 0, skyTick = 0, sizeTick = 0, tickAcc = 0, tvTick = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  const sdt = dt * speed, t = now / 1000;
+  simTick(sdt);
+  updateHandoffs(sdt);
+  if (step >= 0 && !live) {
+    const s = Math.floor((now - runStart) / 1000);
+    runDurEl.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    runStepEl.textContent = `${Math.min(step + 1, 5)}/5`;
+  } else if (!live && breakT >= 0) runStepEl.textContent = "istirahat";
+  uiTick += dt; const refreshUI = uiTick > 0.25; if (refreshUI) uiTick = 0;
+
+  // time of day + weather
+  if (fastTime) timeOffset += dt * (24 / 120);   // full day in 2 minutes
+  skyTick += dt;
+  if (raining && !live) { rainTimer -= sdt; if (rainTimer <= 0) setRain(false); }
+  rainAmt = lerp(rainAmt, raining ? 1 : 0, dt * 1.5);
+  if (skyTick > (fastTime ? 0.05 : 1) || rainAmt > 0.01 && rainAmt < 0.99) { skyTick = 0; hourNow = (jakartaHour() + timeOffset) % 24; applySky(hourNow); }
+  rainMat.opacity = rainAmt * 0.55; rainLines.visible = rainAmt > 0.02;
+  if (rainLines.visible) {
+    const arr = rainGeo.attributes.position.array;
+    for (let i = 0; i < RAIN_N; i++) { const o = i * 6; let y = arr[o + 1] - dt * 16; if (y < 0) y += 14; arr[o + 1] = y; arr[o + 4] = y - 0.45; }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+  asphalt.material.roughness = 0.9 - rainAmt * 0.6;
+  if (rainGain) rainGain.gain.value = rainAmt * 0.12;
+
+  const sizeRefresh = (sizeTick += dt) > 0.6; if (sizeRefresh) sizeTick = 0;
+  const rects = [];
+  let typing = 0;
+  crew.forEach((c, i) => {
+    const P = c.person, root = P.root;
+    let walking = false;
+    if (c.moving) {
+      const target = c.path[c.pi];
+      tmp.subVectors(target, root.position); tmp.y = 0;
+      const d = tmp.length(), stepLen = (raining && PLACES[c.dest].outdoor === undefined && c.status === "idle" ? 4.6 : 3.2) * sdt;
+      if (d <= stepLen) { root.position.copy(target); c.pi++; if (c.pi >= c.path.length) { c.moving = false; c.path = []; } }
+      else { root.position.addScaledVector(tmp.normalize(), stepLen); root.rotation.y = angLerp(root.rotation.y, Math.atan2(tmp.x, tmp.z), 0.25); walking = true; }
+    }
+    const place = PLACES[c.dest], atSeat = isSeated(c), arrived = !c.moving;
+    if (arrived) root.rotation.y = angLerp(root.rotation.y, place.yaw, 0.2);
+
+    const pose = walking ? "walk" : place.pose;
+    let hipY = 0.9, thigh = 0, knee = 0, armL = 0.1, armR = 0.1, headX = 0, headY = 0, bob = 0, lean = 0;
+    if (walking) {
+      c.walkPhase += sdt * 9;
+      const s = Math.sin(c.walkPhase) * 0.6 * K;
+      P.legs[0].thigh.rotation.x = s; P.legs[1].thigh.rotation.x = -s;
+      P.legs[0].knee.rotation.x = Math.max(0, -s) * 0.8; P.legs[1].knee.rotation.x = Math.max(0, s) * 0.8;
+      armL = -s * 0.8; armR = c.paper.visible ? -0.9 : s * 0.8; bob = Math.abs(Math.cos(c.walkPhase)) * 0.05 * K;
+    } else {
+      if (pose === "sit" || pose === "stool") { hipY = 0.6; thigh = -PI / 2; knee = PI / 2; }
+      if (pose === "bean") { hipY = 0.66; thigh = -1.45; knee = 1.45; lean = -0.5; }
+      [0, 1].forEach(j => { P.legs[j].thigh.rotation.x = lerp(P.legs[j].thigh.rotation.x, thigh, 0.2); P.legs[j].knee.rotation.x = lerp(P.legs[j].knee.rotation.x, knee, 0.2); });
+      if (atSeat) {
+        if (c.status === "working") { armL = -1.15 - Math.sin(t * 18 + i) * 0.18 * K; armR = -1.15 - Math.sin(t * 18 + i + 2) * 0.18 * K; headX = 0.12 + Math.sin(t * 3) * 0.04 * K; typing++; }
+        else if (c.status === "error") { armL = armR = -0.4; headY = Math.sin(t * 9) * 0.35 * K; headX = 0.2; }
+        else if (c.receiving) { armR = -1.35; armL = -0.6; headY = c.side * 0.6; }
+        else if (c.awaiting) {
+          armR = -1.95 + Math.sin(t * 2) * 0.05 * K; armL = -0.5; headX = 0.3; headY = Math.sin(t * 0.7) * 0.15 * K;
+          if ((c.nextChat -= dt) <= 0) { c.nextChat = 10 + Math.random() * 8; speak(c, rnd(["Nunggu ACC dari bos…", "Bos, videonya udah siap nih", "Cek notif terus nih", "Ayo dong di-approve 🙏"])); }
+        }
+        else { armL = armR = -0.5; headY = Math.sin(t * 0.6 + i * 1.7) * 0.4 * K; }
+        if (c.celebrate > 0) { c.celebrate -= dt; armL = armR = -2.7 + Math.sin(t * 12) * 0.25 * K; headX = -0.2; bob = Math.abs(Math.sin(t * 8)) * 0.15 * K; }
+      } else {
+        const sip = Math.max(0, Math.sin(t * 1.3 + i * 2));
+        armR = -0.3 - sip * 1.5 * K; armL = pose === "stool" ? -0.6 : 0.1;
+        headY = Math.sin(t * 0.5 + i) * 0.5 * K; headX = sip > 0.8 ? -0.15 : 0.05;
+        if (pose === "bean") { armL = -0.2; armR = -1.6 - sip * 0.3; headX = 0.25; }   // phone scrolling
+        if (c.handoff) { armL = 0.05; armR = c.giving ? -1.4 : -0.9; headY = 0; headX = c.giving ? 0.15 : 0; }
+        // idle chatter
+        if (c.status === "idle" && (c.nextChat -= dt) <= 0) {
+          c.nextChat = 9 + Math.random() * 10; speak(c, rnd(HANG[c.dest] ? HANG[c.dest].say : ["…"]));
+          if (c.dest === "kopi1") hiss();
+          if (c.dest.startsWith("bakso")) ting();
+        }
+      }
+    }
+    c.hipY = lerp(c.hipY, hipY, 0.2); P.hip.position.y = c.hipY + bob;
+    P.hip.rotation.x = lerp(P.hip.rotation.x, lean, 0.15);
+    P.arms[0].rotation.x = lerp(P.arms[0].rotation.x, armL, 0.25);
+    P.arms[1].rotation.x = lerp(P.arms[1].rotation.x, armR, 0.25);
+    P.headPivot.rotation.x = lerp(P.headPivot.rotation.x, headX, 0.2);
+    P.headPivot.rotation.y = lerp(P.headPivot.rotation.y, headY, 0.2);
+    c.orb.rotation.y = t * 1.5; c.orb.position.y = c.hipY + 1.75 + Math.sin(t * 2 + i) * 0.06 * K;
+    c.orb.visible = c.status !== "error" || Math.sin(t * 10) > -0.3;
+    if (refreshUI) renderRow(c);
+    if (c.sayT > 0) { c.sayT -= dt; if (c.sayT <= 0) c.say.classList.remove("on"); }
+
+    c.orb.getWorldPosition(tmp); tmp.y += 0.25; tmp.project(camera);
+    if (sizeRefresh) { c.tw = c.tag.offsetWidth; c.th = c.tag.offsetHeight; }
+    rects.push({ c, x: (tmp.x * 0.5 + 0.5) * host.clientWidth - c.tw / 2, y: (-tmp.y * 0.5 + 0.5) * host.clientHeight - c.th, w: c.tw, h: c.th, hide: tmp.z > 1 });
+  });
+  // declutter labels: push overlapping tags upward
+  rects.sort((a, b) => b.y - a.y);
+  for (let i = 0; i < rects.length; i++) for (let j = 0; j < i; j++) {
+    const a = rects[i], b = rects[j];
+    if (a.x < b.x + b.w + 4 && a.x + a.w + 4 > b.x && a.y < b.y + b.h + 4 && a.y + a.h + 4 > b.y) a.y = b.y - a.h - 4;
+  }
+  rects.forEach(r => { r.c.tag.hidden = r.hide; r.c.tag.style.transform = `translate(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px)`; });
+
+  // keyboard ticks
+  if (soundOn && typing) { tickAcc += dt * typing * 7; while (tickAcc > 1) { tickAcc -= Math.random() * 1.6; tick(); } }
+
+  // vendors
+  vendorAnchors.forEach((v, j) => {
+    v.p.arms[1].rotation.x = -1.1 + Math.sin(t * (j ? 3 : 7)) * 0.3 * K; v.p.arms[0].rotation.x = -0.9;
+    v.p.headPivot.rotation.y = Math.sin(t * 0.4 + j) * 0.4 * K;
+    if ((v.next -= dt) <= 0) { v.next = 12 + Math.random() * 12; v.say.textContent = raining ? "Neduh dulu, Mas!" : rnd(v.lines); v.say.classList.add("on"); v.sayT = 3; if (j === 1) ting(); }
+    if (v.sayT > 0) { v.sayT -= dt; if (v.sayT <= 0) v.say.classList.remove("on"); }
+    tmp.set(v.x, 2.6, 7.2).project(camera);
+    v.el.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * host.clientWidth).toFixed(1)}px, ${((-tmp.y * 0.5 + 0.5) * host.clientHeight).toFixed(1)}px)`;
+  });
+  steam.forEach(s => { const f = (t * 0.35 + s.userData.o) % 1; s.position.set(0.65 + Math.sin(f * 6 + s.userData.o * 9) * 0.1, 1.9 + f * 1.1, Math.cos(f * 5) * 0.08); s.material.opacity = 0.45 * (1 - f); s.scale.setScalar(0.6 + f * 1.6); });
+
+  // scooter + engine hum by distance to the camera's look point
+  scooterX += dt * 6 * (K || 0.3); if (scooterX > 34) scooterX = -34;
+  scooter.position.set(scooterX, 0, 8.8);
+  if (motorGain) motorGain.gain.value = Math.max(0, 1 - Math.abs(scooterX) / 18) * 0.05;
+
+  // cat wanders
+  tmp.subVectors(catState.target, cat.position); tmp.y = 0;
+  if (catState.wait > 0) {
+    catState.wait -= sdt; catTail.rotation.z = Math.sin(t * 2) * 0.4 * K; catLegs.forEach(l => l.rotation.x = 0);
+    if (catState.wait <= 0) { const s = rnd(CAT_SPOTS); catState.target.set(s[0], 0, s[1]); }
+  } else if (tmp.length() < 0.05) catState.wait = 3 + Math.random() * 5;
+  else {
+    const stepLen = Math.min(tmp.length(), 1.3 * sdt);
+    cat.position.addScaledVector(tmp.normalize(), stepLen);
+    cat.rotation.y = angLerp(cat.rotation.y, Math.atan2(tmp.x, tmp.z), 0.2);
+    catState.phase += sdt * 14;
+    catLegs.forEach((l, j) => l.rotation.x = Math.sin(catState.phase + (j % 3 ? PI : 0)) * 0.5 * K);
+    catTail.rotation.z = Math.sin(t * 3) * 0.2;
+  }
+  catTail.rotation.x = -0.6;
+  if (catAnchor.sayT > 0) { catAnchor.sayT -= dt; if (catAnchor.sayT <= 0) catAnchor.say.classList.remove("on"); }
+  tmp.copy(cat.position).setY(0.9).project(camera);
+  catAnchor.el.style.transform = `translate(${((tmp.x * 0.5 + 0.5) * host.clientWidth).toFixed(1)}px, ${((-tmp.y * 0.5 + 0.5) * host.clientHeight).toFixed(1)}px)`;
+
+  // station props react to work
+  { const sora = crew[2], edo = crew[3];
+    sora.deco.onAirMat.color.setHex(sora.status === "working" && isSeated(sora) ? 0xffffff : 0x3a3a3a);
+    edo.deco.rgbMat.color.setHSL((t * 0.15) % 1, 0.8, 0.55);
+    edo.deco.s2.color.setHex(edo.status === "working" ? 0x3fd49a : 0x1c2330); }
+  // seasonal lights twinkle
+  decor.forEach(d => d.m.color.setHex(Math.sin(t * 3 + d.ph) > 0 ? d.base : 0x333333));
+  pendantMats.forEach(m => m.color.setHex(0xffd59a));
+
+  if (flight) {
+    flight.t += sdt / (flight.up ? 1.8 : 1.2);
+    const p = Math.min(flight.t, 1);
+    pkg.position.lerpVectors(flight.from, flight.to, p);
+    pkg.position.y += Math.sin(p * PI) * (flight.up ? 3 : 2);
+    pkg.rotation.set(t * 3, t * 2, 0);
+    if (p >= 1) { flight = null; pkg.visible = false; }
+  }
+  if (confetti.count) {
+    let alive = 0;
+    confData.forEach((d, i) => {
+      if (d.life > 0) { d.life -= dt; d.v.y -= 4.5 * dt; d.v.multiplyScalar(0.99); d.p.addScaledVector(d.v, dt); if (d.p.y < 0.02) { d.p.y = 0.02; d.v.set(0, 0, 0); } else { d.r.x += dt * 6; d.r.y += dt * 4; } alive++; }
+      dummy.position.copy(d.p); dummy.rotation.copy(d.r); dummy.scale.setScalar(d.life > 0 ? 1 : 0); dummy.updateMatrix(); confetti.setMatrixAt(i, dummy.matrix);
+    });
+    confetti.instanceMatrix.needsUpdate = true; if (!alive) confetti.count = 0;
+  }
+  // TV: views tick up after a Short goes live
+  tvTick += dt;
+  if (flash > 0) flash -= dt;
+  if (tvTick > 0.8) { tvTick = 0; if (latest && !live) views += Math.floor(Math.random() * 40 * speed + (views < 200 ? 25 : 3)); drawTV(); }
+
+  // camera tween / follow
+  if (camTween) {
+    camTween.t = Math.min(1, camTween.t + dt / 0.9);
+    const e = camTween.t < 0.5 ? 2 * camTween.t * camTween.t : 1 - Math.pow(-2 * camTween.t + 2, 2) / 2;
+    if (camTween.follow) { tmp2.copy(camTween.follow.person.root.position).setY(1.3); camTween.toP.add(tmp2.clone().sub(camTween.toT)); camTween.toT.copy(tmp2); }
+    camera.position.lerpVectors(camTween.fromP, camTween.toP, e);
+    controls.target.lerpVectors(camTween.fromT, camTween.toT, e);
+    if (camTween.t >= 1) camTween = null;
+  } else if (focused) {
+    tmp2.copy(focused.person.root.position).setY(1.3);
+    const delta = tmp2.clone().sub(controls.target).multiplyScalar(0.08);
+    controls.target.add(delta); camera.position.add(delta);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+crew.forEach(c => renderRow(c));
+drawTV();
+hourNow = jakartaHour(); applySky(hourNow);
+log("Semua karyawan lagi istirahat");
+if (seasonName) log(seasonName);
+requestAnimationFrame(frame);
+setTimeout(() => { if (!live) newRun(); }, 3500);
+})();
+</script>

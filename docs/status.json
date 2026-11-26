@@ -1,0 +1,38 @@
+{
+  "run_id": "belum-jalan",
+  "updated_at": "2026-11-26T00:00:00+00:00",
+  "agents": [
+    {
+      "id": "riset",
+      "status": "idle",
+      "task": "Menunggu jadwal 12:00 WIB",
+      "progress": 0
+    },
+    {
+      "id": "naskah",
+      "status": "idle",
+      "task": "Menunggu jadwal 12:00 WIB",
+      "progress": 0
+    },
+    {
+      "id": "suara",
+      "status": "idle",
+      "task": "Menunggu jadwal 12:00 WIB",
+      "progress": 0
+    },
+    {
+      "id": "editor",
+      "status": "idle",
+      "task": "Menunggu jadwal 12:00 WIB",
+      "progress": 0
+    },
+    {
+      "id": "upload",
+      "status": "idle",
+      "task": "Menunggu jadwal 12:00 WIB",
+      "progress": 0
+    }
+  ],
+  "log": [],
+  "posted_total": 0
+}
