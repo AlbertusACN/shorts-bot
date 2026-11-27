@@ -1,35 +1,35 @@
 {
-  "run_id": "belum-jalan",
-  "updated_at": "2026-11-26T00:00:00+00:00",
+  "run_id": "2026-11-27-0844",
+  "updated_at": "2026-11-27T01:44:14+00:00",
   "agents": [
     {
       "id": "riset",
       "status": "idle",
-      "task": "Menunggu jadwal 12:00 WIB",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "naskah",
       "status": "idle",
-      "task": "Menunggu jadwal 12:00 WIB",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "suara",
       "status": "idle",
-      "task": "Menunggu jadwal 12:00 WIB",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "editor",
       "status": "idle",
-      "task": "Menunggu jadwal 12:00 WIB",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "upload",
       "status": "idle",
-      "task": "Menunggu jadwal 12:00 WIB",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     }
   ],
