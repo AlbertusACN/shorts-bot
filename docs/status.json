@@ -1,38 +1,49 @@
 {
-  "run_id": "2026-11-27-1913",
-  "updated_at": "2026-11-27T12:13:32+00:00",
+  "run_id": "2026-11-27-2135",
+  "updated_at": "2026-11-27T14:35:49+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "error",
+      "task": "Gagal: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Aut",
+      "progress": 0.0
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     }
   ],
-  "log": [],
+  "log": [
+    {
+      "t": "2026-11-27T14:35:48+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-11-27T14:35:49+00:00",
+      "agent": "riset",
+      "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
+    }
+  ],
   "posted_total": 0
 }
