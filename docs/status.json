@@ -1,35 +1,35 @@
 {
-  "run_id": "2026-12-06-1850",
-  "updated_at": "2026-12-06T11:50:15+00:00",
+  "run_id": "2026-12-06-2108",
+  "updated_at": "2026-12-06T14:08:26+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "error",
+      "task": "Gagal: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Aut",
+      "progress": 0.0
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     }
   ],
@@ -111,6 +111,16 @@
     },
     {
       "t": "2026-12-05T13:57:53+00:00",
+      "agent": "riset",
+      "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
+    },
+    {
+      "t": "2026-12-06T14:08:24+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-06T14:08:26+00:00",
       "agent": "riset",
       "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
     }
