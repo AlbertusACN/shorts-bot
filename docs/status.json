@@ -1,35 +1,35 @@
 {
-  "run_id": "2026-12-10-0139",
-  "updated_at": "2026-12-09T18:39:37+00:00",
+  "run_id": "2026-12-10-0353",
+  "updated_at": "2026-12-09T20:53:10+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "error",
-      "task": "Gagal: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Aut",
-      "progress": 0.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "queued",
-      "task": "Menunggu giliran",
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "queued",
-      "task": "Menunggu giliran",
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu giliran",
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
       "progress": 0
     }
   ],
