@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2041",
-  "updated_at": "2026-12-14T13:42:32+00:00",
+  "updated_at": "2026-12-14T13:42:34+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "working",
+      "task": "Menulis naskah: Lampu merah pertama di dunia lebih tua dari mobil dan meledak",
+      "progress": 0.3
     },
     {
       "id": "suara",
