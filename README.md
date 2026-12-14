@@ -15,9 +15,9 @@ Tidak ada video yang terunggah tanpa persetujuanmu. Kalau suatu saat mau otomati
 | Karyawan | File | Tugas |
 |---|---|---|
 | Rara (riset) | `bot/riset.py` | Memilih kategori acak, mencari 1 fakta unik dari hal sederhana, memverifikasi lewat web search, mencatat sumber. Topik lama tidak diulang (`data/history.json`). |
-| Nara (naskah) | `bot/naskah.py` | Menulis naskah 65–85 detik (minimal 1 menit) dengan kuis tebak-tebakan 3 pilihan, judul, deskripsi, tag, hashtag. |
+| Nara (naskah) | `bot/naskah.py` | Menulis naskah 65–85 detik (minimal 1 menit) yang dipecah jadi 12–16 adegan. Tiap adegan punya narasi + deskripsi gambar yang memperlihatkan isi narasinya. Juga judul, deskripsi, tag, hashtag. |
 | Sora (suara) | `bot/suara.py` | Membacakan naskah dengan suara Indonesia (`id-ID-ArdiNeural`, Microsoft Edge TTS, gratis). |
-| Edo (editor) | `bot/editor.py` | Video vertikal 1080x1920: video stok Pexels yang bergerak (atau latar gradien), teks menyala kata per kata, kuis dengan kartu pilihan + hitung mundur 3-2-1 + jawaban hijau, progress bar, efek suara, musik latar opsional (taruh `assets/music.mp3` dari YouTube Audio Library). |
+| Edo (editor) | `bot/editor.py`, `bot/gambar.py` | Membuat 1 ilustrasi AI per adegan, menganimasikannya (zoom/geser pelan), menyambung dengan transisi halus, menambah teks narasi yang menyala kata per kata, progress bar, efek suara, musik latar opsional (`assets/music.mp3`). |
 | Uli (upload) | `bot/upload.py` | Mengunggah lewat YouTube Data API v3, dijadwalkan tayang 19:00 WIB. |
 
 Setiap langkah menulis `docs/status.json`, yang dibaca dashboard 3D di `docs/index.html` (GitHub Pages).
@@ -43,7 +43,8 @@ Buat repo baru, lalu upload semua isi folder ini. Pilih **Public** kalau mau das
 |---|---|---|
 | `ANTHROPIC_API_KEY` | platform.claude.com → API Keys | ±Rp 4.000–6.000 per video (±Rp 150 rb/bulan) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Langkah 2b | Gratis |
-| `PEXELS_API_KEY` | pexels.com/api (opsional, tanpa ini latarnya gradien) | Gratis |
+| `REPLICATE_API_TOKEN` (opsional) | replicate.com, lalu isi Variable `IMAGE_PROVIDER` = `replicate`. Lebih stabil daripada versi gratis | ±Rp 700 per video |
+| `PEXELS_API_KEY` | pexels.com/api (opsional, cadangan bila gambar AI gagal) | Gratis |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | Langkah 3 | Gratis |
 
 Masukkan di repo: **Settings → Secrets and variables → Actions → New repository secret**.
@@ -67,6 +68,9 @@ Masukkan di repo: **Settings → Secrets and variables → Actions → New repos
 
 ### 5. Uji coba
 **Actions → Buat video harian → Run workflow**. Biarkan "Uji saja" tidak dicentang untuk mencoba alur lengkap: video akan masuk ke Telegram kamu. Centang "Uji saja" kalau hanya ingin mengecek video tanpa Telegram dan tanpa upload. Video hasilnya bisa diunduh dari bagian *Artifacts*.
+
+## Gambar ilustrasi
+Secara bawaan gambar dibuat gratis lewat **Pollinations** (tanpa kunci). Karena gratis, kadang lambat atau gagal. Kalau satu gambar gagal, Edo memakai foto stok Pexels untuk adegan itu, lalu latar warna polos bila Pexels juga gagal. Supaya lebih stabil, pakai Replicate (lihat tabel kunci). Gaya gambar bisa diubah lewat Variable `IMAGE_STYLE` (bahasa Inggris), misalnya `flat 2D vector illustration, pastel colors, no text`.
 
 ## Mengubah pengaturan
 Di **Settings → Secrets and variables → Actions → Variables**:

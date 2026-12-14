@@ -30,7 +30,7 @@ SCHEMA = {
         "yang_berhasil": {"type": "array", "items": {"type": "string"}, "description": "maks 6 poin"},
         "yang_kurang": {"type": "array", "items": {"type": "string"}, "description": "maks 6 poin"},
         "aturan_riset": {"type": "array", "items": {"type": "string"}, "description": "maks 6 arahan untuk Rara"},
-        "aturan_naskah": {"type": "array", "items": {"type": "string"}, "description": "maks 6 arahan untuk Nara (hook, kuis, gaya, panjang)"},
+        "aturan_naskah": {"type": "array", "items": {"type": "string"}, "description": "maks 6 arahan untuk Nara (hook, gaya visual/ilustrasi, gaya bahasa, panjang)"},
         "kategori_favorit": {"type": "array", "items": {"type": "string"}, "description": "maks 5 kategori topik dengan performa terbaik"},
         "topik_dihindari": {"type": "array", "items": {"type": "string"}, "description": "maks 6 jenis topik yang sebaiknya dihindari"},
         "poin_dashboard": {"type": "array", "items": {"type": "string"}, "description": "3 poin super singkat (maks 8 kata) untuk ditampilkan di dashboard"},
@@ -100,7 +100,7 @@ Aturan pemilik yang sudah permanen (jangan diubah, cukup jangan bertentangan):
 {json.dumps(lama["aturan_pemilik"], ensure_ascii=False)}
 
 Petunjuk membaca data: 'persen_ditonton' dan 'rata_detik_ditonton' paling penting untuk Shorts
-(seberapa lama orang bertahan), lalu views, komentar (tanda kuisnya berhasil), dan subscriber_baru.
+(seberapa lama orang bertahan), lalu views, komentar (tanda penonton terlibat), dan subscriber_baru.
 Masukan pemilik yang berulang (mis. sering minta topik tertentu, atau sering membuat ulang karena alasan sama)
 harus jadi arahan."""
     baru = llm.ask_json(SYSTEM, prompt, SCHEMA, effort="high")

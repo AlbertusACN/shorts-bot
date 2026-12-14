@@ -32,30 +32,36 @@ SAMPLE_RISET = {
 }
 SAMPLE_NASKAH = {
     "judul": "Lubang kecil di tutup pulpen ternyata bisa menyelamatkan nyawa!",
-    "hook": "Benda kecil di meja kamu ini ternyata dirancang untuk menyelamatkan nyawa.",
-    "kuis": {
-        "pertanyaan": "Apa fungsi lubang kecil di ujung tutup pulpen?",
-        "pilihan": ["Supaya tinta cepat kering", "Jalur udara kalau tertelan", "Hiasan dari pabrik"],
-        "jawaban": 1,
-        "penjelasan": "Lubang itu dibuat supaya udara tetap bisa lewat kalau tutupnya tidak sengaja tertelan.",
-    },
-    "isi": [
-        "Banyak orang punya kebiasaan menggigit tutup pulpen saat berpikir.",
-        "Kadang tutup itu bisa tergelincir masuk ke tenggorokan.",
-        "Kalau tutupnya rapat, saluran napas bisa tertutup total.",
-        "Karena itu, produsen pulpen menambahkan lubang kecil di ujungnya.",
-        "Lubang ini memberi celah supaya udara masih bisa masuk ke paru-paru.",
-        "Waktu yang sedikit itu sangat berharga untuk pertolongan pertama.",
-        "Beberapa negara bahkan punya standar keamanan khusus untuk tutup pulpen.",
-        "Jadi lubang itu bukan untuk menyeimbangkan tekanan tinta seperti dugaan banyak orang.",
-        "Ada juga pulpen yang tutupnya berbentuk sirip dengan celah di samping.",
-        "Fungsinya sama, menyediakan jalur udara darurat.",
-        "Desain sesederhana ini sudah menyelamatkan banyak anak di seluruh dunia.",
-        "Mulai sekarang, coba perhatikan tutup pulpen di sekitarmu.",
-    ],
-    "penutup": [
-        "Tadi kamu jawab A, B, atau C? Tulis di kolom komentar ya!",
-        "Follow supaya tidak ketinggalan fakta unik besok.",
+    "tokoh": "a classic blue ballpoint pen with a transparent body and a blue cap with a tiny hole at the tip",
+    "adegan": [
+        {"narasi": "Benda kecil di meja kamu ini ternyata dirancang untuk menyelamatkan nyawa.",
+         "visual": "A blue ballpoint pen lying on a wooden study desk next to a notebook, dramatic spotlight, close-up"},
+        {"narasi": "Coba lihat ujung tutup pulpen. Ada lubang kecil di sana.",
+         "visual": "Extreme macro close-up of the tip of a blue pen cap showing a tiny hole"},
+        {"narasi": "Banyak orang mengira lubang itu untuk menjaga tinta tetap lancar.",
+         "visual": "A curious cartoon student scratching head while looking at a pen, thought bubble with ink drops"},
+        {"narasi": "Padahal alasannya jauh lebih penting dari itu.",
+         "visual": "A pen cap glowing on a dark background like an important discovery"},
+        {"narasi": "Banyak orang punya kebiasaan menggigit tutup pulpen saat berpikir.",
+         "visual": "A cartoon teenager in a classroom chewing on a pen cap while thinking"},
+        {"narasi": "Kadang tutup itu bisa tergelincir dan masuk ke tenggorokan.",
+         "visual": "Simple friendly medical diagram of a throat with a small pen cap slipping down, side view"},
+        {"narasi": "Kalau tutupnya rapat, saluran napas bisa tertutup total.",
+         "visual": "Medical illustration of an airway blocked by a pen cap, red warning glow"},
+        {"narasi": "Karena itu, produsen pulpen menambahkan lubang kecil di ujungnya.",
+         "visual": "A factory engineer designing a pen cap on a blueprint, cozy workshop"},
+        {"narasi": "Lubang ini memberi celah supaya udara masih bisa masuk ke paru-paru.",
+         "visual": "Medical illustration of air flowing through a tiny hole in a pen cap into lungs, blue airflow arrows"},
+        {"narasi": "Waktu yang sedikit itu sangat berharga untuk pertolongan pertama.",
+         "visual": "A teacher helping a student with first aid in a bright classroom, stopwatch floating"},
+        {"narasi": "Ada juga tutup pulpen berbentuk sirip dengan celah di samping. Fungsinya sama.",
+         "visual": "Several different pen caps with vents and fins arranged neatly on white background"},
+        {"narasi": "Desain sesederhana ini sudah menyelamatkan banyak anak di seluruh dunia.",
+         "visual": "Happy children from around the world holding pens in front of a globe"},
+        {"narasi": "Mulai sekarang, coba perhatikan tutup pulpen di sekitarmu.",
+         "visual": "A hand holding a pen cap up to the light near a window, warm sunlight"},
+        {"narasi": "Follow supaya tidak ketinggalan fakta unik besok!",
+         "visual": "A cheerful cartoon pen character waving goodbye on a colorful desk"},
     ],
     "deskripsi": "Lubang kecil di tutup pulpen ternyata punya fungsi penting. Sumber: bicworld.com",
     "tags": ["fakta unik", "pulpen", "tahukah kamu"],
@@ -176,7 +182,7 @@ def main() -> int:
             from . import naskah as naskah_mod
             naskah = naskah_mod.run(riset, args.catatan)
         (workdir / "naskah.json").write_text(json.dumps(naskah, ensure_ascii=False, indent=2))
-        s.set("naskah", "done", naskah["judul"], 1, f"Naskah siap, {len(naskah['isi']) + 4} kalimat + kuis")
+        s.set("naskah", "done", naskah["judul"], 1, f"Naskah siap, {len(naskah['adegan'])} adegan")
 
         # 3. Sora - suara
         current = "suara"
@@ -191,10 +197,11 @@ def main() -> int:
         # 4. Edo - editor
         current = "editor"
         from . import editor
-        s.set("editor", "working", "Menyiapkan video stok", 0.05)
+        s.set("editor", "working", "Membuat ilustrasi tiap adegan", 0.05)
         out = workdir / "short.mp4"
         editor.run(adegan, narasi, riset.get("kata_kunci_visual", []), workdir, out,
-                   on_progress=lambda p: s.set("editor", "working", "Merender video 1080x1920", p))
+                   on_progress=lambda p: s.set("editor", "working", "Membuat ilustrasi tiap adegan" if p < 0.45
+                                                else "Menganimasikan & merender video", p))
         s.set("editor", "done", "Video siap", 1, f"Render selesai ({out.stat().st_size / 1e6:.1f} MB)")
 
         # 5. Uli - upload
