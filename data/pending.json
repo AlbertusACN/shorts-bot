@@ -1,33 +1,35 @@
 {
   "tanggal": "2026-12-14",
-  "topik": "Pohon pisang bukan pohon",
-  "judul": "Pohon Pisang Ternyata Bukan Pohon? Ini Rahasia Batangnya",
-  "kategori": "buah dan sayur",
+  "topik": "Meja, jendela, sepatu, bendera berasal dari bahasa Portugis",
+  "judul": "Meja, Sepatu, Bendera Ternyata Bukan Kata Asli Indonesia!",
+  "kategori": "kata dan bahasa sehari-hari",
   "sumber": [
-    "https://en.wikipedia.org/wiki/Banana",
-    "https://simple.wikipedia.org/wiki/Banana",
-    "https://eol.org/pages/44527/articles",
-    "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Banana"
+    "https://id.wikipedia.org/wiki/Daftar_kata_serapan_dari_bahasa_Portugis_dalam_bahasa_Indonesia",
+    "https://en.wikipedia.org/wiki/Indonesian_affixes",
+    "https://www.detik.com/edu/detikpedia/d-5901570/38-kata-serapan-bahasa-indonesia-dari-portugis-ada-keju-hingga-sinyo",
+    "https://pdfs.semanticscholar.org/4540/47d09d6b90e98be6380943e8d763686a6d49.pdf",
+    "https://id.wiktionary.org/wiki/kemeja"
   ],
   "video_id": null,
-  "run_id": "2026-12-14-2010",
-  "gh_run_id": "49293771278",
-  "deskripsi": "Pohon pisang ternyata bukan pohon! Secara botani, pisang adalah tumbuhan herba raksasa, dan batang yang kamu lihat cuma batang semu dari gulungan pelepah daun. Batang aslinya justru ada di bawah tanah. Sumber: Wikipedia (Banana), Simple Wikipedia, Encyclopedia of Life, dan Encyclopaedia Britannica 1911.\n\n#Shorts #FaktaUnik #Pisang #Sains",
+  "run_id": "2026-12-14-2028",
+  "gh_run_id": "49297218680",
+  "deskripsi": "Meja, jendela, sepatu, dan bendera ternyata berasal dari bahasa Portugis! Kata-kata ini masuk sejak penjelajah Portugis datang ke Nusantara pada abad keenam belas untuk mencari rempah-rempah. Sumber: Wikipedia (Daftar kata serapan dari bahasa Portugis), detik.com, Wiktionary, dan Semantic Scholar.\n\n#Shorts #FaktaUnik #BahasaIndonesia #SejarahIndonesia",
   "tags": [
+    "kata serapan",
+    "bahasa Portugis",
+    "bahasa Indonesia",
     "fakta unik",
-    "pohon pisang",
-    "pisang bukan pohon",
-    "tumbuhan herba",
-    "batang semu",
-    "fakta botani",
-    "fakta tumbuhan",
-    "sains",
-    "pengetahuan umum",
-    "buah dan sayur",
-    "fakta menarik"
+    "sejarah Indonesia",
+    "asal usul kata",
+    "Portugis di Nusantara",
+    "rempah-rempah",
+    "fakta bahasa",
+    "edukasi"
   ],
   "catatan": "",
-  "percobaan": 1,
-  "topik_ditolak": [],
+  "percobaan": 2,
+  "topik_ditolak": [
+    "Pohon pisang bukan pohon"
+  ],
   "status": "menunggu"
 }
