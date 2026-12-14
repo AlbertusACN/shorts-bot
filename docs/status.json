@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2139",
-  "updated_at": "2026-12-14T14:40:34+00:00",
+  "updated_at": "2026-12-14T14:41:04+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat",
-      "progress": 0.3
+      "status": "done",
+      "task": "Ketchup dan Kecap Ternyata Saudara Kembar, Dulu Tanpa Tomat!",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-06T14:08:24+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-06T14:08:26+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T14:40:32+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat"
+    },
+    {
+      "t": "2026-12-14T14:41:04+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 15 adegan"
     }
   ],
   "posted_total": 0
