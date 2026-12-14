@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2114",
-  "updated_at": "2026-12-14T14:15:03+00:00",
+  "updated_at": "2026-12-14T14:15:31+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Lebih tinggi di pagi hari",
-      "progress": 0.3
+      "status": "done",
+      "task": "Kenapa Kamu Lebih Tinggi Waktu Bangun Pagi?",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-03T04:32:04+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-03T04:32:06+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T14:15:01+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Lebih tinggi di pagi hari"
+    },
+    {
+      "t": "2026-12-14T14:15:31+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 15 adegan"
     }
   ],
   "posted_total": 0
