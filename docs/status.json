@@ -1,44 +1,39 @@
 {
-  "run_id": "2026-12-14-2139",
-  "updated_at": "2026-12-14T14:51:15+00:00",
+  "run_id": "2026-12-15-0455",
+  "updated_at": "2026-12-14T21:55:44+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat",
-      "progress": 1.0
+      "status": "working",
+      "task": "Mencari fakta unik hari ini",
+      "progress": 0.2
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Ketchup dan Kecap Ternyata Saudara Kembar, Dulu Tanpa Tomat!",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 88 detik",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "upload",
       "status": "queued",
-      "task": "Menunggu persetujuan",
-      "progress": 0.0
+      "task": "Menunggu giliran",
+      "progress": 0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-09T18:39:36+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-09T18:39:37+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T14:51:15+00:00",
       "agent": "upload",
       "msg": "Pratinjau dikirim, menunggu persetujuan"
+    },
+    {
+      "t": "2026-12-14T21:55:44+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
     }
   ],
   "posted_total": 0
