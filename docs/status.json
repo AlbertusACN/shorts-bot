@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2139",
-  "updated_at": "2026-12-14T14:40:32+00:00",
+  "updated_at": "2026-12-14T14:40:34+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "working",
+      "task": "Menulis naskah: Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat",
+      "progress": 0.3
     },
     {
       "id": "suara",
