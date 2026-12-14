@@ -38,7 +38,7 @@ Syarat:
 {recent}
 
 Tutup jawabanmu dengan satu blok ```json``` berisi:
-{{"topik": "nama singkat topik", "fakta": "fakta lengkap 2-4 kalimat", "detail_pendukung": ["2-4 detail menarik"], "sumber": ["url"], "kata_kunci_visual": ["3-5 kata kunci bahasa Inggris untuk mencari video stok, mis. 'banana close up'"]}}"""
+{{"topik": "nama singkat topik", "fakta": "fakta lengkap 2-4 kalimat", "anggapan_umum": "apa yang biasanya dikira orang (untuk hook salah kaprah), kosongkan bila tidak ada", "cerita": "siapa/kapan/bagaimana fakta ini ditemukan atau terjadi, 1-3 kalimat, bila ada", "detail_pendukung": ["2-4 detail menarik"], "sumber": ["url"], "kata_kunci_visual": ["3-5 kata kunci bahasa Inggris untuk mencari video stok, mis. 'banana close up'"]}}"""
     prompt += pelajaran.untuk_prompt("riset")
     if catatan:
         prompt += f"\n\nCatatan dari pemilik channel untuk video ini (wajib diikuti): {catatan}"

@@ -4,7 +4,9 @@
 - Ilustrasi bergerak pelan (zoom masuk, zoom keluar, geser kiri-kanan, geser atas-bawah)
 - Transisi halus antar adegan (fade/geser) dengan efek suara whoosh
 - Teks narasi di bagian bawah, kata yang sedang diucapkan menyala kuning
-- Progress bar di atas, musik latar opsional (assets/music.mp3)
+- Progress bar di atas, logo OhTernyata (assets/watermark.png), musik latar opsional (assets/music.mp3)
+- Maskot Ohi (assets/ohi/<ekspresi>.png) di kanan bawah: ganti ekspresi tiap adegan sesuai naskah,
+  muncul dengan efek "pop" dan bergerak pelan supaya terasa hidup. Matikan dengan variabel OHI=0.
 """
 from __future__ import annotations
 
@@ -134,6 +136,14 @@ def _teks_karaoke(d: ImageDraw.ImageDraw, kata: list[str], aktif: int, y_tengah:
 
 
 _BAYANGAN: Image.Image | None = None
+_WM: list = []
+
+
+def _watermark() -> Image.Image | None:
+    if not _WM:
+        p = ROOT / "assets" / "watermark.png"
+        _WM.append(Image.open(p).convert("RGBA") if p.exists() and not os.getenv("CHANNEL_LABEL") else None)
+    return _WM[0]
 
 
 def _bayangan_bawah() -> Image.Image:
@@ -155,6 +165,10 @@ def _kanvas(t: float, total: float) -> tuple[Image.Image, ImageDraw.ImageDraw]:
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, W, 12], fill=(0, 0, 0, 110))
     d.rectangle([0, 0, int(W * min(t / total, 1)), 12], fill=KUNING + (255,))
+    wm = _watermark()
+    if wm is not None:
+        img.alpha_composite(wm, ((W - wm.width) // 2, 70))
+        return img, d
     label = os.getenv("CHANNEL_LABEL", "FAKTA UNIK")
     f = font(36)
     lw = d.textlength(label, font=f)
@@ -172,9 +186,81 @@ def gambar_narasi(t, total, kata, aktif, besar=False) -> Image.Image:
 
 def gambar_kartu_akhir(t, total) -> Image.Image:
     img, d = _kanvas(t, total)
-    _teks_karaoke(d, "Follow buat fakta unik setiap hari!".split(), 0, 1420, 84)
-    _teks_karaoke(d, "Tulis di komentar: kamu sudah tahu belum?".split(), -1, 1640, 54)
+    ohi = ohi_gambar("bangga", 560) if OHI_AKTIF else None
+    if ohi is not None:
+        img.alpha_composite(ohi, ((W - ohi.width) // 2, 640))
+    _teks_karaoke(d, "Oh, ternyata!".split(), 1, 1400, 96)
+    _teks_karaoke(d, "Follow OhTernyata, besok ada fakta lain".split(), -1, 1580, 56)
+    _teks_karaoke(d, "Tulis di komentar: kamu sudah tahu belum?".split(), -1, 1770, 46)
     return img
+
+
+# ======================= Maskot Ohi =======================
+
+OHI_DIR = ROOT / "assets" / "ohi"
+OHI_AKTIF = os.getenv("OHI", "1") != "0" and (OHI_DIR / "senang.png").exists()
+OHI_LEBAR = 330                      # lebar Ohi di video (px)
+OHI_KOTAK = (440, 480)               # kanvas tiap frame Ohi (ada ruang untuk membal & miring)
+OHI_POS = (W - OHI_KOTAK[0] + 30, 1345 - OHI_KOTAK[1])  # kanan bawah, di atas teks
+_ohi_cache: dict[tuple[str, int], Image.Image] = {}
+
+
+def ohi_gambar(ekspresi: str, lebar: int) -> Image.Image | None:
+    p = OHI_DIR / f"{ekspresi}.png"
+    if not p.exists():
+        p = OHI_DIR / "senang.png"
+    if not p.exists():
+        return None
+    key = (p.stem, lebar)
+    if key not in _ohi_cache:
+        im = Image.open(p).convert("RGBA")
+        _ohi_cache[key] = im.resize((lebar, round(im.height * lebar / im.width)), Image.LANCZOS)
+    return _ohi_cache[key]
+
+
+def _membal(x: float) -> float:
+    """0..1 -> 0..1 dengan sedikit lewat (easeOutBack) untuk efek 'pop'."""
+    c = 1.9
+    x -= 1
+    return 1 + (c + 1) * x ** 3 + c * x ** 2
+
+
+def buat_ohi(adegan: list[dict], total: float, folder: Path) -> Path | None:
+    """Deretan PNG (30 fps) berisi Ohi yang bereaksi per adegan. Hasil: pola nama file untuk ffmpeg."""
+    import math
+    if not OHI_AKTIF:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    dasar = OHI_LEBAR + 40  # dibuat sedikit lebih besar lalu diperkecil per frame
+    kosong = Image.new("RGBA", OHI_KOTAK, (0, 0, 0, 0))
+    jadwal = [(a["mulai"], a.get("ohi") or "senang", a["jenis"] == "kartu_akhir") for a in adegan]
+    n_frame = math.ceil(total * FPS) + 1
+    idx = 0
+    for f in range(n_frame):
+        t = f / FPS
+        while idx + 1 < len(jadwal) and jadwal[idx + 1][0] <= t:
+            idx += 1
+        mulai, eks, sembunyi = jadwal[idx]
+        if sembunyi:
+            kosong.save(folder / f"{f:05d}.png", compress_level=1)
+            continue
+        dt = t - mulai
+        skala = 0.55 + 0.45 * _membal(dt / 0.35) if dt < 0.35 else 1.0
+        napas = math.sin(2 * math.pi * 1.6 * t)
+        sx, sy = skala * (1 + 0.025 * napas), skala * (1 - 0.025 * napas)
+        im = ohi_gambar(eks, dasar)
+        lebar = round(OHI_LEBAR * sx)
+        tinggi = round(im.height * OHI_LEBAR / im.width * sy)
+        im = im.resize((max(lebar, 2), max(tinggi, 2)), Image.BICUBIC)
+        miring = 3.5 * math.sin(2 * math.pi * 0.45 * t) + (8 * (1 - dt / 0.35) if dt < 0.35 else 0)
+        im = im.rotate(miring, resample=Image.BICUBIC, expand=True)
+        naik = 10 * math.sin(2 * math.pi * 0.8 * t)
+        kanvas = kosong.copy()
+        x = (OHI_KOTAK[0] - im.width) // 2
+        y = OHI_KOTAK[1] - im.height - 20 + round(naik)
+        kanvas.alpha_composite(im, (x, max(y, 0)))
+        kanvas.save(folder / f"{f:05d}.png", compress_level=1)
+    return folder / "%05d.png"
 
 
 def _kelompok(kata: list[dict], maks: int = 4) -> list[list[int]]:
@@ -209,6 +295,8 @@ def susun_kejadian(adegan: list[dict], total: float):
             bunyi.append((m, "pop"))
             lapisan.append((m, lambda t=m: gambar_kartu_akhir(t, total)))
             continue
+        if a.get("ohi") == "kaget" and n > 0:
+            bunyi.append((m + 0.05, "pop"))
         besar = a.get("bagian") == "hook"
         for g in _kelompok(a["kata"]):
             teks = [a["kata"][i]["kata"] for i in g]
@@ -306,9 +394,16 @@ def run(adegan: list[dict], narasi: Path, kata_kunci: list[str], workdir: Path, 
     if musik.exists():
         args += ["-stream_loop", "-1", "-i", str(musik)]
         mix = "[3:a]volume=0.6[s];[4:a]volume=0.10[m];[2:a][s][m]amix=inputs=3:normalize=0:duration=first"
+    video = "[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:format=auto,format=yuv420p[v]"
+    pola_ohi = buat_ohi(adegan, total, workdir / "ohi")
+    if pola_ohi:
+        i_ohi = 5 if musik.exists() else 4
+        args += ["-framerate", str(FPS), "-i", str(pola_ohi)]
+        video = (f"[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:format=auto[b];"
+                 f"[b][{i_ohi}:v]overlay={OHI_POS[0]}:{OHI_POS[1]}:format=auto,format=yuv420p[v]")
     _ffmpeg([
         *args,
-        "-filter_complex", f"[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:format=auto,format=yuv420p[v];{mix},alimiter=limit=0.95[a]",
+        "-filter_complex", f"{video};{mix},alimiter=limit=0.95[a]",
         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", str(FPS),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "192k",
         "-movflags", "+faststart", str(out_path),
