@@ -1,36 +1,36 @@
 {
-  "run_id": "2026-12-14-2041",
-  "updated_at": "2026-12-14T13:54:42+00:00",
+  "run_id": "2026-12-14-2059",
+  "updated_at": "2026-12-14T13:59:04+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Lampu merah pertama di dunia lebih tua dari mobil dan meledak",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Lampu Merah Pertama di Dunia Lebih Tua dari Mobil, dan Meledak!",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 90 detik",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "upload",
-      "status": "error",
-      "task": "Gagal: Telegram sendVideo gagal: Bad Request: chat not found",
-      "progress": 0.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     }
   ],
   "log": [
