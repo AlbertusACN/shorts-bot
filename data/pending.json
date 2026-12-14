@@ -1,36 +1,38 @@
 {
   "tanggal": "2026-12-14",
-  "topik": "Lebih tinggi di pagi hari",
-  "judul": "Kenapa Kamu Lebih Tinggi Waktu Bangun Pagi?",
-  "kategori": "tubuh manusia",
+  "topik": "Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat",
+  "judul": "Ketchup dan Kecap Ternyata Saudara Kembar, Dulu Tanpa Tomat!",
+  "kategori": "makanan dan minuman sehari-hari",
   "sumber": [
-    "https://www.1mg.com/articles/web-stories/are-you-taller-in-the-morning-when-you-wake-up/",
-    "https://www.heightininches.com/guides/measuring-height/best-time-of-day-to-measure-height/",
-    "https://space.worldatlas.com/space/why-astronauts-grow-taller-in-space.html"
+    "https://www.nationalgeographic.com/culture/article/how-was-ketchup-invented",
+    "https://en.wikipedia.org/wiki/Ketchup",
+    "https://en.wiktionary.org/wiki/ketchup",
+    "https://www.thestar.com.my/news/true-or-not/2025/03/06/quickcheck-did-the-word-ketchup-originate-from-the-hokkien-word-039ke-tsiap039"
   ],
   "video_id": null,
-  "run_id": "2026-12-14-2114",
-  "gh_run_id": "49306239865",
-  "deskripsi": "Kamu ternyata sekitar satu sampai dua sentimeter lebih tinggi di pagi hari! Penyebabnya adalah bantalan berisi cairan di tulang belakang yang tertekan gravitasi siang hari dan mengembang lagi saat tidur. Bahkan astronaut bisa bertambah tinggi di luar angkasa. Sumber: 1mg.com, heightininches.com, space.worldatlas.com.\n\n#Shorts #FaktaUnik #TubuhManusia #Sains",
+  "run_id": "2026-12-14-2139",
+  "gh_run_id": "49311487135",
+  "deskripsi": "Kata ketchup dan kecap ternyata berasal dari satu kata bahasa Hokkien, ke-tsiap, nama saus ikan fermentasi. Dulu ketchup bahkan dibuat dari jamur, kenari, tiram, atau ikan teri, sebelum resep ketchup tomat pertama terbit tahun 1812. Sumber: National Geographic, Wikipedia (Ketchup), Wiktionary, The Star Malaysia.\n\n#Shorts #FaktaUnik #SejarahMakanan #Kecap #Ketchup",
   "tags": [
+    "ketchup",
+    "kecap",
+    "asal usul kata",
+    "sejarah makanan",
+    "bahasa Hokkien",
+    "saus tomat",
     "fakta unik",
-    "tubuh manusia",
-    "tinggi badan",
-    "tulang belakang",
-    "cakram tulang belakang",
-    "gravitasi",
-    "astronaut",
-    "sains",
-    "fakta sains",
-    "edukasi",
-    "shorts indonesia"
+    "fakta makanan",
+    "etimologi",
+    "kicap",
+    "sejarah kuliner"
   ],
   "catatan": "",
-  "percobaan": 4,
+  "percobaan": 5,
   "topik_ditolak": [
     "Pohon pisang bukan pohon",
     "Meja, jendela, sepatu, bendera berasal dari bahasa Portugis",
-    "Lampu merah pertama di dunia lebih tua dari mobil dan meledak"
+    "Lampu merah pertama di dunia lebih tua dari mobil dan meledak",
+    "Lebih tinggi di pagi hari"
   ],
   "status": "menunggu"
 }
