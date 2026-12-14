@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2010",
-  "updated_at": "2026-12-14T13:11:15+00:00",
+  "updated_at": "2026-12-14T13:13:28+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "done",
+      "task": "Narasi 93 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -198,6 +198,11 @@
       "t": "2026-12-14T13:11:15+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 15 adegan"
+    },
+    {
+      "t": "2026-12-14T13:13:28+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 93 detik"
     }
   ],
   "posted_total": 0
