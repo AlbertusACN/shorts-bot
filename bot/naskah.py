@@ -57,7 +57,7 @@ SCHEMA = {
                             "description": "Reaksi Ohi di adegan ini. Variasikan; jangan pakai ekspresi yang sama 3 adegan berturut-turut."},
                     "visual": {
                         "type": "string",
-                        "description": "Bahasa Inggris, 15-40 kata. Satu adegan kartun penjelasan (gaya video edukasi 2D) yang memperlihatkan isi narasi: tokoh kartun sederhana yang sedang beraksi/berekspresi, atau metafora visual yang lucu (mis. otak tersambar petir untuk 'paham'), latar sederhana. Letakkan subjek utama di tengah atas gambar (bagian kanan bawah akan tertutup maskot dan teks). Tanpa tulisan/huruf di gambar. Hindari wajah orang nyata dan logo merek.",
+                        "description": "Bahasa Inggris, 15-40 kata. Satu adegan gaya stick man (orang lidi) yang memperlihatkan isi narasi: stick figure yang sedang beraksi/berekspresi, atau metafora visual yang lucu (mis. otak tersambar petir untuk 'paham'), latar sederhana. Letakkan subjek utama di tengah atas gambar (bagian kanan bawah akan tertutup maskot dan teks). Tanpa tulisan/huruf di gambar. Hindari wajah orang nyata dan logo merek.",
                     },
                 },
                 "required": ["narasi", "ohi", "visual"],
