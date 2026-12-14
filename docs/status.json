@@ -1,12 +1,12 @@
 {
   "run_id": "2026-12-15-0455",
-  "updated_at": "2026-12-14T21:55:44+00:00",
+  "updated_at": "2026-12-14T21:56:13+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "working",
-      "task": "Mencari fakta unik hari ini",
-      "progress": 0.2
+      "status": "done",
+      "task": "Topik: Roti sebagai penghapus pensil sebelum ada karet",
+      "progress": 1.0
     },
     {
       "id": "naskah",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-09T18:39:37+00:00",
-      "agent": "riset",
-      "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
-    },
     {
       "t": "2026-12-10T20:33:40+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T21:55:44+00:00",
       "agent": "riset",
       "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-14T21:56:13+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Roti sebagai penghapus pensil sebelum ada karet"
     }
   ],
   "posted_total": 0
