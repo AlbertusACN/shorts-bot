@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2114",
-  "updated_at": "2026-12-14T14:16:35+00:00",
+  "updated_at": "2026-12-14T14:17:27+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.47
+      "status": "done",
+      "task": "Narasi 94 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-03T04:32:06+00:00",
-      "agent": "riset",
-      "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
-    },
     {
       "t": "2026-12-04T05:42:55+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T14:15:31+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 15 adegan"
+    },
+    {
+      "t": "2026-12-14T14:17:27+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 94 detik"
     }
   ],
   "posted_total": 0
