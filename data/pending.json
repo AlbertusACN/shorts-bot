@@ -1,38 +1,32 @@
 {
-  "tanggal": "2026-12-14",
-  "topik": "Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat",
-  "judul": "Ketchup dan Kecap Ternyata Saudara Kembar, Dulu Tanpa Tomat!",
-  "kategori": "makanan dan minuman sehari-hari",
+  "tanggal": "2026-12-15",
+  "topik": "Roti sebagai penghapus pensil sebelum ada karet",
+  "judul": "Dulu Orang Menghapus Pensil Pakai Roti, Bukan Karet!",
+  "kategori": "alat tulis dan sekolah",
   "sumber": [
-    "https://www.nationalgeographic.com/culture/article/how-was-ketchup-invented",
-    "https://en.wikipedia.org/wiki/Ketchup",
-    "https://en.wiktionary.org/wiki/ketchup",
-    "https://www.thestar.com.my/news/true-or-not/2025/03/06/quickcheck-did-the-word-ketchup-originate-from-the-hokkien-word-039ke-tsiap039"
+    "https://www.encyclopedia.com/science-and-technology/computers-and-electrical-engineering/computers-and-computing/eraser",
+    "https://www.snopes.com/fact-check/bread-erase-pencil-marks/",
+    "https://simple.wikipedia.org/wiki/Eraser"
   ],
   "video_id": null,
-  "run_id": "2026-12-14-2139",
-  "gh_run_id": "49311487135",
-  "deskripsi": "Kata ketchup dan kecap ternyata berasal dari satu kata bahasa Hokkien, ke-tsiap, nama saus ikan fermentasi. Dulu ketchup bahkan dibuat dari jamur, kenari, tiram, atau ikan teri, sebelum resep ketchup tomat pertama terbit tahun 1812. Sumber: National Geographic, Wikipedia (Ketchup), Wiktionary, The Star Malaysia.\n\n#Shorts #FaktaUnik #SejarahMakanan #Kecap #Ketchup",
+  "run_id": "2026-12-15-0455",
+  "gh_run_id": "49402538286",
+  "deskripsi": "Sebelum ada penghapus karet, orang menghapus coretan pensil pakai roti! Simak bagaimana Joseph Priestley memperkenalkan karet alam dan memberi nama rubber, sampai fakta unik pelajar di Tokyo era Meiji. Sumber: Encyclopedia.com, Snopes, Simple Wikipedia.\n\n#Shorts #FaktaUnik #SejarahPenghapus #TahukahKamu",
   "tags": [
-    "ketchup",
-    "kecap",
-    "asal usul kata",
-    "sejarah makanan",
-    "bahasa Hokkien",
-    "saus tomat",
     "fakta unik",
-    "fakta makanan",
-    "etimologi",
-    "kicap",
-    "sejarah kuliner"
+    "sejarah penghapus",
+    "roti penghapus",
+    "Joseph Priestley",
+    "sejarah karet",
+    "alat tulis",
+    "fakta sekolah",
+    "rubber",
+    "bangsa Olmec",
+    "pengetahuan umum",
+    "edukasi"
   ],
   "catatan": "",
-  "percobaan": 5,
-  "topik_ditolak": [
-    "Pohon pisang bukan pohon",
-    "Meja, jendela, sepatu, bendera berasal dari bahasa Portugis",
-    "Lampu merah pertama di dunia lebih tua dari mobil dan meledak",
-    "Lebih tinggi di pagi hari"
-  ],
+  "percobaan": 1,
+  "topik_ditolak": [],
   "status": "menunggu"
 }
