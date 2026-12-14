@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2010",
-  "updated_at": "2026-12-14T13:20:30+00:00",
+  "updated_at": "2026-12-14T13:20:33+00:00",
   "agents": [
     {
       "id": "riset",
@@ -28,9 +28,9 @@
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "error",
+      "task": "Gagal: Telegram sendVideo gagal: Bad Request: chat not found",
+      "progress": 0.0
     }
   ],
   "log": [
@@ -208,6 +208,11 @@
       "t": "2026-12-14T13:20:30+00:00",
       "agent": "editor",
       "msg": "Render selesai (11.0 MB)"
+    },
+    {
+      "t": "2026-12-14T13:20:33+00:00",
+      "agent": "upload",
+      "msg": "ERROR: Telegram sendVideo gagal: Bad Request: chat not found"
     }
   ],
   "posted_total": 0
