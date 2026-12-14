@@ -19,7 +19,8 @@ def aktif() -> bool:
 
 
 def _call(method: str, files=None, **params):
-    url = API.format(token=os.environ["TELEGRAM_BOT_TOKEN"], method=method)
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip().strip('"\'')
+    url = API.format(token=token, method=method)
     data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
     r = requests.post(url, data=data, files=files, timeout=180)
     body = r.json()
@@ -29,7 +30,8 @@ def _call(method: str, files=None, **params):
 
 
 def chat_id() -> str:
-    return os.environ["TELEGRAM_CHAT_ID"]
+    # Buang spasi/enter/tanda kutip yang ikut tertempel di GitHub Secrets.
+    return os.environ["TELEGRAM_CHAT_ID"].strip().strip('"\'').strip()
 
 
 def kirim_pesan(teks: str, tombol: list[list[tuple[str, str]]] | None = None):
