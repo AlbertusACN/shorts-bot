@@ -1,12 +1,12 @@
 {
   "run_id": "2026-12-14-2114",
-  "updated_at": "2026-12-14T14:14:26+00:00",
+  "updated_at": "2026-12-14T14:15:01+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "working",
-      "task": "Mencari fakta unik hari ini",
-      "progress": 0.2
+      "status": "done",
+      "task": "Topik: Lebih tinggi di pagi hari",
+      "progress": 1.0
     },
     {
       "id": "naskah",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-01T23:24:12+00:00",
-      "agent": "riset",
-      "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
-    },
     {
       "t": "2026-12-03T04:32:04+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T14:14:26+00:00",
       "agent": "riset",
       "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-14T14:15:01+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Lebih tinggi di pagi hari"
     }
   ],
   "posted_total": 0
