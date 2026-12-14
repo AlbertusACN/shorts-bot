@@ -1,35 +1,35 @@
 {
-  "run_id": "2026-12-14-0429",
-  "updated_at": "2026-12-13T21:29:09+00:00",
+  "run_id": "2026-12-14-2010",
+  "updated_at": "2026-12-14T13:10:45+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "done",
+      "task": "Topik: Pohon pisang bukan pohon",
+      "progress": 1.0
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     }
   ],
@@ -183,6 +183,16 @@
       "t": "2026-12-13T19:41:24+00:00",
       "agent": "riset",
       "msg": "ERROR: \"Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set. Or for the `Authorization` header to be explicitly omitted\""
+    },
+    {
+      "t": "2026-12-14T13:10:18+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-14T13:10:45+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Pohon pisang bukan pohon"
     }
   ],
   "posted_total": 0
