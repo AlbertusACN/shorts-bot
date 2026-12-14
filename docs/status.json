@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2028",
-  "updated_at": "2026-12-14T13:31:48+00:00",
+  "updated_at": "2026-12-14T13:31:57+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.93
+      "status": "done",
+      "task": "Narasi 88 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -228,6 +228,11 @@
       "t": "2026-12-14T13:29:24+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 14 adegan"
+    },
+    {
+      "t": "2026-12-14T13:31:57+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 88 detik"
     }
   ],
   "posted_total": 0
