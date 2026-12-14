@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -63,10 +64,18 @@ class Status:
 
     def set(self, agent_id: str, status: str, task: str, progress: float, msg: str | None = None):
         a = self._agent(agent_id)
+        berubah = a.get("status") != status or a.get("task") != task
         a.update(status=status, task=task, progress=round(max(0.0, min(1.0, progress)), 2))
         if msg:
             self.log(agent_id, msg)
-        self.write(push=status in ("done", "error"))
+        # Push saat status/tugas berganti (mis. Edo mulai kerja), dan selama
+        # bekerja paling sering tiap 60 detik supaya progres terlihat di dashboard.
+        sekarang = time.monotonic()
+        push = status in ("done", "error") or berubah or \
+            sekarang - getattr(self, "_push_terakhir", 0.0) >= 60
+        if push:
+            self._push_terakhir = sekarang
+        self.write(push=push)
 
     def log(self, agent_id: str, msg: str):
         self.data["log"].append({"t": _now(), "agent": agent_id, "msg": msg})
