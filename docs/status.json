@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2041",
-  "updated_at": "2026-12-14T13:42:34+00:00",
+  "updated_at": "2026-12-14T13:43:15+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Lampu merah pertama di dunia lebih tua dari mobil dan meledak",
-      "progress": 0.3
+      "status": "done",
+      "task": "Lampu Merah Pertama di Dunia Lebih Tua dari Mobil, dan Meledak!",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-11-29T13:55:20+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-11-29T13:55:22+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T13:42:32+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Lampu merah pertama di dunia lebih tua dari mobil dan meledak"
+    },
+    {
+      "t": "2026-12-14T13:43:15+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 16 adegan"
     }
   ],
   "posted_total": 0
