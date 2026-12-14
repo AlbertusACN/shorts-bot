@@ -18,8 +18,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 W, H = 1080, 1920
 GAYA = os.getenv("IMAGE_STYLE") or (
-    "vibrant 3D cartoon illustration, 3D animated movie style, soft cinematic lighting, rich colors, "
-    "clean background, highly detailed, vertical composition, no text, no letters, no watermark"
+    "flat 2D vector cartoon, educational explainer animation style, simple cute characters with round heads "
+    "and dot eyes, thick clean shapes, minimal shading, soft warm pastel colors, simple uncluttered background, "
+    "vertical composition, no text, no letters, no watermark"
 )
 PENYEDIA = (os.getenv("IMAGE_PROVIDER") or "pollinations").lower()
 

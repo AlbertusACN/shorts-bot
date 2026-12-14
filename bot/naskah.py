@@ -34,7 +34,7 @@ SCHEMA = {
                     "narasi": {"type": "string", "description": "1-2 kalimat pendek, total maks 24 kata"},
                     "visual": {
                         "type": "string",
-                        "description": "Bahasa Inggris, 15-40 kata. Satu gambar konkret yang memperlihatkan isi narasi: subjek, aksi, latar, sudut kamera. Tanpa tulisan/huruf di gambar. Hindari wajah orang nyata dan logo merek.",
+                        "description": "Bahasa Inggris, 15-40 kata. Satu adegan kartun penjelasan (gaya video edukasi 2D) yang memperlihatkan isi narasi: tokoh kartun sederhana yang sedang beraksi/berekspresi, atau metafora visual yang lucu (mis. otak tersambar petir untuk 'paham'), latar sederhana, sudut kamera. Tanpa tulisan/huruf di gambar. Hindari wajah orang nyata dan logo merek.",
                     },
                 },
                 "required": ["narasi", "visual"],

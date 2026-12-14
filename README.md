@@ -70,7 +70,7 @@ Masukkan di repo: **Settings → Secrets and variables → Actions → New repos
 **Actions → Buat video harian → Run workflow**. Biarkan "Uji saja" tidak dicentang untuk mencoba alur lengkap: video akan masuk ke Telegram kamu. Centang "Uji saja" kalau hanya ingin mengecek video tanpa Telegram dan tanpa upload. Video hasilnya bisa diunduh dari bagian *Artifacts*.
 
 ## Gambar ilustrasi
-Secara bawaan gambar dibuat gratis lewat **Pollinations** (tanpa kunci). Karena gratis, kadang lambat atau gagal. Kalau satu gambar gagal, Edo memakai foto stok Pexels untuk adegan itu, lalu latar warna polos bila Pexels juga gagal. Supaya lebih stabil, pakai Replicate (lihat tabel kunci). Gaya gambar bisa diubah lewat Variable `IMAGE_STYLE` (bahasa Inggris), misalnya `flat 2D vector illustration, pastel colors, no text`.
+Secara bawaan gambar dibuat gratis lewat **Pollinations** (tanpa kunci). Karena gratis, kadang lambat atau gagal. Kalau satu gambar gagal, Edo memakai foto stok Pexels untuk adegan itu, lalu latar warna polos bila Pexels juga gagal. Supaya lebih stabil, pakai Replicate (lihat tabel kunci). Gaya gambar bisa diubah lewat Variable `IMAGE_STYLE` (bahasa Inggris), bawaan: kartun vektor 2D ala video edukasi; contoh lain `vibrant 3D cartoon, animated movie style, no text`.
 
 ## Video AI bergerak (opsional, berbayar)
 
