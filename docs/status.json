@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2028",
-  "updated_at": "2026-12-14T13:34:43+00:00",
+  "updated_at": "2026-12-14T13:36:11+00:00",
   "agents": [
     {
       "id": "riset",
@@ -24,7 +24,7 @@
       "id": "editor",
       "status": "working",
       "task": "Membuat ilustrasi tiap adegan",
-      "progress": 0.23
+      "progress": 0.32
     },
     {
       "id": "upload",
