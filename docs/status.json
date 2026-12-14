@@ -1,12 +1,12 @@
 {
   "run_id": "2026-12-14-2028",
-  "updated_at": "2026-12-14T13:28:23+00:00",
+  "updated_at": "2026-12-14T13:28:55+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "working",
-      "task": "Mencari fakta unik hari ini",
-      "progress": 0.2
+      "status": "done",
+      "task": "Topik: Meja, jendela, sepatu, bendera berasal dari bahasa Portugis",
+      "progress": 1.0
     },
     {
       "id": "naskah",
@@ -218,6 +218,11 @@
       "t": "2026-12-14T13:28:23+00:00",
       "agent": "riset",
       "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-14T13:28:55+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Meja, jendela, sepatu, bendera berasal dari bahasa Portugis"
     }
   ],
   "posted_total": 0
