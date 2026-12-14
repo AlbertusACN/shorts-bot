@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2010",
-  "updated_at": "2026-12-14T13:13:28+00:00",
+  "updated_at": "2026-12-14T13:20:30+00:00",
   "agents": [
     {
       "id": "riset",
@@ -22,9 +22,9 @@
     },
     {
       "id": "editor",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "done",
+      "task": "Video siap",
+      "progress": 1.0
     },
     {
       "id": "upload",
@@ -203,6 +203,11 @@
       "t": "2026-12-14T13:13:28+00:00",
       "agent": "suara",
       "msg": "Suara selesai, 93 detik"
+    },
+    {
+      "t": "2026-12-14T13:20:30+00:00",
+      "agent": "editor",
+      "msg": "Render selesai (11.0 MB)"
     }
   ],
   "posted_total": 0
