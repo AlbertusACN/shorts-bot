@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-14-2010",
-  "updated_at": "2026-12-14T13:10:45+00:00",
+  "updated_at": "2026-12-14T13:11:15+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "done",
+      "task": "Pohon Pisang Ternyata Bukan Pohon? Ini Rahasia Batangnya",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -193,6 +193,11 @@
       "t": "2026-12-14T13:10:45+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Pohon pisang bukan pohon"
+    },
+    {
+      "t": "2026-12-14T13:11:15+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 15 adegan"
     }
   ],
   "posted_total": 0
