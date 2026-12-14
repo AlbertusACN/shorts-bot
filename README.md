@@ -72,6 +72,18 @@ Masukkan di repo: **Settings → Secrets and variables → Actions → New repos
 ## Gambar ilustrasi
 Secara bawaan gambar dibuat gratis lewat **Pollinations** (tanpa kunci). Karena gratis, kadang lambat atau gagal. Kalau satu gambar gagal, Edo memakai foto stok Pexels untuk adegan itu, lalu latar warna polos bila Pexels juga gagal. Supaya lebih stabil, pakai Replicate (lihat tabel kunci). Gaya gambar bisa diubah lewat Variable `IMAGE_STYLE` (bahasa Inggris), misalnya `flat 2D vector illustration, pastel colors, no text`.
 
+## Video AI bergerak (opsional, berbayar)
+
+Bawaan: gambar diam + gerakan zoom/geser (gratis). Untuk animasi yang benar-benar bergerak,
+tiap ilustrasi dihidupkan jadi klip ~5 detik lewat model image-to-video di Replicate.
+
+1. Simpan secret `REPLICATE_API_TOKEN` (dari replicate.com > Account > API tokens, isi saldo dulu).
+2. Tambah **Variable** (bukan secret) `VIDEO_MODE` = `ai`.
+3. Opsional: `VIDEO_RESOLUSI` = `480p` (bawaan, termurah) atau `720p`; `VIDEO_AI_MAKS` = batas adegan per video;
+   `VIDEO_MODEL` = model lain (bawaan `wan-video/wan-2.2-i2v-fast`).
+
+Adegan yang gagal otomatis kembali ke gambar diam. Matikan lagi dengan menghapus `VIDEO_MODE`.
+
 ## Mengubah pengaturan
 Di **Settings → Secrets and variables → Actions → Variables**:
 - `YT_PUBLISH_TIME` – jam tayang WIB (default `19:00`). Video dibuat jam 12:00 WIB (`cron` di `.github/workflows/buat-video.yml`, pakai UTC = WIB − 7).

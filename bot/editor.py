@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from . import gambar as gambar_mod
-from . import sfx
+from . import sfx, video_ai
 
 W, H = 1080, 1920
 FPS = 30
@@ -79,6 +79,18 @@ def animasikan(img: Path, durasi: float, k: int, out: Path) -> Path:
         "-vf", f"scale={W * 2}:{H * 2}:flags=lanczos,zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={W}x{H}:fps={FPS},"
                f"setsar=1,format=yuv420p",
         "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", str(out),
+    ])
+    return out
+
+
+def klip_video(src: Path, durasi: float, out: Path) -> Path:
+    """Klip video AI -> 1080x1920 sepanjang durasi adegan (diperlambat sedikit bila kurang panjang)."""
+    faktor = max(1.0, min(durasi / max(_durasi(src), 0.5), 1.6))
+    _ffmpeg([
+        "-i", str(src), "-an",
+        "-vf", f"setpts=PTS*{faktor:.3f},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+               f"crop={W}:{H},fps={FPS},tpad=stop_mode=clone:stop_duration=30,setsar=1,format=yuv420p",
+        "-t", f"{durasi:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", str(out),
     ])
     return out
 
@@ -220,6 +232,14 @@ def _klip_adegan(adegan: list[dict], total: float, workdir: Path, prog) -> list[
         gambar_terakhir = img
         tambah = TRANSISI if n + 1 < len(adegan) else 0.3
         out = workdir / f"klip_{n:02d}.mp4"
+        if a.get("video"):
+            try:
+                klip_video(Path(a["video"]), dur + tambah, out)
+                klip.append((out, dur))
+                prog(n + 1)
+                continue
+            except Exception as e:  # noqa: BLE001
+                print(f"[editor] klip video adegan {n + 1} gagal, pakai gambar diam: {e}")
         animasikan(img, dur + tambah, n, out)
         klip.append((out, dur))
         prog(n + 1)
@@ -250,7 +270,11 @@ def run(adegan: list[dict], narasi: Path, kata_kunci: list[str], workdir: Path, 
 
     # 1. ilustrasi AI per adegan (bisa sudah dibuat sebelumnya)
     if not any(a.get("gambar") for a in adegan):
-        gambar_mod.buat(adegan, kata_kunci, workdir, on_progress=lambda p: prog(0.45 * p))
+        gambar_mod.buat(adegan, kata_kunci, workdir, on_progress=lambda p: prog(0.35 * p))
+    prog(0.35)
+    # 1b. mode video AI (opsional, berbayar): gambar dihidupkan jadi klip bergerak
+    if video_ai.aktif():
+        video_ai.buat(adegan, workdir, on_progress=lambda p: prog(0.35 + 0.1 * p))
     prog(0.45)
 
     # 2. animasikan & sambung dengan transisi

@@ -200,8 +200,9 @@ def main() -> int:
         s.set("editor", "working", "Membuat ilustrasi tiap adegan", 0.05)
         out = workdir / "short.mp4"
         editor.run(adegan, narasi, riset.get("kata_kunci_visual", []), workdir, out,
-                   on_progress=lambda p: s.set("editor", "working", "Membuat ilustrasi tiap adegan" if p < 0.45
-                                                else "Menganimasikan & merender video", p))
+                   on_progress=lambda p: s.set("editor", "working", ("Membuat ilustrasi tiap adegan" if p < 0.35
+                                                 else "Menghidupkan gambar jadi video AI" if p < 0.45
+                                                 else "Menganimasikan & merender video"), p))
         s.set("editor", "done", "Video siap", 1, f"Render selesai ({out.stat().st_size / 1e6:.1f} MB)")
 
         # 5. Uli - upload
