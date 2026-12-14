@@ -1,44 +1,39 @@
 {
-  "run_id": "2026-12-14-2028",
-  "updated_at": "2026-12-14T13:38:58+00:00",
+  "run_id": "2026-12-14-2041",
+  "updated_at": "2026-12-14T13:41:59+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Meja, jendela, sepatu, bendera berasal dari bahasa Portugis",
-      "progress": 1.0
+      "status": "working",
+      "task": "Mencari fakta unik hari ini",
+      "progress": 0.2
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Meja, Sepatu, Bendera Ternyata Bukan Kata Asli Indonesia!",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 88 detik",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     },
     {
       "id": "upload",
-      "status": "error",
-      "task": "Gagal: Telegram sendVideo gagal: Bad Request: chat not found",
-      "progress": 0.0
+      "status": "queued",
+      "task": "Menunggu giliran",
+      "progress": 0
     }
   ],
   "log": [
-    {
-      "t": "2026-11-28T13:49:12+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-11-28T13:49:13+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T13:38:58+00:00",
       "agent": "upload",
       "msg": "ERROR: Telegram sendVideo gagal: Bad Request: chat not found"
+    },
+    {
+      "t": "2026-12-14T13:41:59+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
     }
   ],
   "posted_total": 0
