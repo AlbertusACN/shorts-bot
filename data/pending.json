@@ -25,8 +25,9 @@
     "pengetahuan umum",
     "edukasi"
   ],
-  "catatan": "",
+  "catatan": "Ke apa gambarnya ga berbentuk animasi bergerak ya?",
   "percobaan": 1,
   "topik_ditolak": [],
-  "status": "menunggu"
+  "status": "menunggu",
+  "diingatkan": true
 }
