@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-0753",
-  "updated_at": "2026-12-16T01:00:58+00:00",
+  "updated_at": "2026-12-16T01:02:06+00:00",
   "agents": [
     {
       "id": "riset",
@@ -24,7 +24,7 @@
       "id": "editor",
       "status": "working",
       "task": "Menganimasikan & merender video",
-      "progress": 0.45
+      "progress": 0.85
     },
     {
       "id": "upload",
