@@ -1,10 +1,15 @@
-"""Helper bersama: gaya 'bawah laut' (kabut, sinar, gelembung, partikel)."""
-import bpy, math, random, bmesh
+"""Gaya visual 3D (dipakai Blender/bpy): latar biru gelap berkabut, sinar cahaya, partikel melayang.
+
+Diambil dari video "Cara Kerja Fiber Optik" yang disukai pemilik channel, lalu dibuat umum
+supaya bisa dipakai untuk topik apa saja. File ini hanya berjalan di dalam Python Blender (bpy).
+"""
+import bpy, math, random, bmesh, os
 from mathutils import Vector
 
 FOG_COL = (0.006, 0.05, 0.10)
 FOG_DENS = 0.035
-
+FPS = 30
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'N.ttf')
 def reset(res=(720, 1280), fps=30, samples=24):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
@@ -17,7 +22,7 @@ def reset(res=(720, 1280), fps=30, samples=24):
     s.cycles.diffuse_bounces = 2
     s.cycles.glossy_bounces = 3
     s.cycles.transmission_bounces = 4
-    s.cycles.transparent_max_bounces = 16
+    s.cycles.transparent_max_bounces = 64
     s.cycles.caustics_reflective = False
     s.cycles.caustics_refractive = False
     s.cycles.blur_glossy = 1.0
@@ -304,3 +309,102 @@ def xray(name, col=(0.5, 0.95, 1.0), alpha=0.15, rim=2.5, rim_pow=2.0, dim=0.35)
     add = n.new('ShaderNodeAddShader'); nt.links.new(mix.outputs[0], add.inputs[0]); nt.links.new(em.outputs[0], add.inputs[1])
     nt.links.new(add.outputs[0], n['Material Output'].inputs['Surface'])
     return m
+
+
+# ------------------------------------------------------------------ pembantu umum
+def frames(F):
+    s = bpy.context.scene; s.frame_start = 0; s.frame_end = F - 1
+
+
+def T(sec):
+    return int(round(sec * FPS))
+
+
+def env(F, center=(0, 0, 0), floor_z=None, spread=12, laut=True):
+    """Cahaya + sinar + partikel. laut=True menambah dasar laut & gelembung."""
+    light_setup()
+    if floor_z is not None and laut:
+        seabed(F, z=floor_z)
+    cx, cy, cz = center
+    god_rays(center=(cx - 3, cy + 5, cz), n=10 if laut else 6, spread=spread, frames=F)
+    if laut:
+        bubbles(((cx - 10, cx + 10), (cy - 3, cy + 6), (cz - 1, cz + 5)), count=30, frames=F)
+    specks(((cx - 14, cx + 14), (cy - 6, cy + 8), (cz - 2, cz + 6)), frames=F)
+
+
+def emit_mat(name, col, s, fog=False):
+    return mat(name, color=col, emit=col, emit_str=s, fog=fog)
+
+
+def dof(cam, pts, fstop=2.8):
+    bpy.ops.object.empty_add(location=pts[0][1]); e = bpy.context.object
+    for f, l in pts:
+        e.location = l; e.keyframe_insert('location', frame=f)
+    cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = fstop; cam.data.dof.focus_object = e
+
+
+def poly_curve(name, pts, r, m, cyclic=False):
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (p[0], p[1], p[2], 1)
+    sp.use_cyclic_u = cyclic
+    cu.bevel_depth = r; cu.bevel_resolution = 3; cu.use_fill_caps = True
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+    o.data.materials.append(m)
+    return o
+
+
+def grow(cu, f0, f1):
+    cu.bevel_factor_end = 0.0; cu.keyframe_insert('bevel_factor_end', frame=max(0, f0))
+    cu.bevel_factor_end = 1.0; cu.keyframe_insert('bevel_factor_end', frame=max(f0 + 1, f1))
+    linearize(cu)
+
+
+_font = None
+
+
+def font():
+    global _font
+    if _font is None:
+        _font = bpy.data.fonts.load(FONT)
+    return _font
+
+
+def teks3d(body, loc, size=0.6, col=(0.55, 0.95, 1.0), strength=3.0, cam=None, name='label'):
+    """Tulisan 3D bercahaya yang selalu menghadap kamera."""
+    cu = bpy.data.curves.new(name, 'FONT'); cu.body = body[:40]; cu.font = font(); cu.size = size
+    cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = 0.02 * size / 0.6; cu.bevel_depth = 0.006
+    o = bpy.data.objects.new(name, cu); bpy.context.collection.objects.link(o)
+    o.location = loc; o.rotation_euler = (math.radians(90), 0, 0)
+    o.data.materials.append(emit_mat(name + '_m', col, strength))
+    o.visible_shadow = False
+    if cam is not None:
+        c = o.constraints.new('DAMPED_TRACK'); c.target = cam; c.track_axis = 'TRACK_Z'
+    return o
+
+
+def muncul(o, f, d=10, skala=None):
+    """Animasi muncul: skala 0 -> penuh (sedikit memantul)."""
+    s = tuple(skala or o.scale)
+    o.scale = (0.001,) * 3; o.keyframe_insert('scale', frame=max(0, f - 1))
+    o.scale = tuple(v * 1.12 for v in s); o.keyframe_insert('scale', frame=f + int(d * 0.7))
+    o.scale = s; o.keyframe_insert('scale', frame=f + d)
+
+
+def nyalakan(m, f, s0, s1, d=8):
+    """Animasi kekuatan cahaya (emission) pada material buatan mat()/emit_mat()."""
+    p = [n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]
+    inp = p.inputs['Emission Strength']
+    inp.default_value = s0; inp.keyframe_insert('default_value', frame=max(0, f - 1))
+    inp.default_value = s1 * 1.6; inp.keyframe_insert('default_value', frame=f + d // 2)
+    inp.default_value = s1; inp.keyframe_insert('default_value', frame=f + d)
+
+
+def warna(hexs, default=(0.3, 0.85, 1.0)):
+    """'#33ccff' -> warna linear untuk Blender."""
+    try:
+        h = hexs.strip().lstrip('#')
+        c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
+    except Exception:
+        return default

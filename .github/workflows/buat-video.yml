@@ -5,8 +5,17 @@ on:
     # 05:00 UTC = 12:00 WIB. Video dibuat siang, dikirim ke Telegram untuk disetujui,
     # lalu baru diunggah dan tayang 19:00 WIB setelah kamu tekan "Setujui".
     - cron: "0 5 * * *"
+  workflow_call:
+    inputs:
+      catatan: { type: string, default: "" }
+      uji: { type: boolean, default: false }
+      contoh: { type: boolean, default: false }
   workflow_dispatch:
     inputs:
+      contoh:
+        description: "Pakai cerita contoh tanpa API (uji tampilan saja)"
+        type: boolean
+        default: false
       catatan:
         description: "Catatan revisi untuk tim (opsional)"
         type: string
@@ -24,7 +33,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ---------------------------------------------------------------- format lama (gambar AI + suara Indonesia)
   buat:
+    if: vars.VIDEO_FORMAT == 'lama'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -74,6 +85,153 @@ jobs:
           python -m bot.main $MODE --catatan "$CATATAN"
       - name: Simpan riwayat & status
         if: always()
+        run: |
+          git add docs/status.json data/
+          git diff --cached --quiet || git commit -m "buat: $(date -u +%F)"
+          git pull --rebase -q && git push -q || true
+      - name: Simpan video (diambil lagi saat disetujui)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: |
+            work/*/short.mp4
+            work/*/*.json
+          retention-days: 7
+
+  # ---------------------------------------------------------------- format EDUKASI 3D (default)
+  # 1) Rara riset -> Nara naskah + rencana adegan -> Sora suara ElevenLabs
+  rencana:
+    if: vars.VIDEO_FORMAT != 'lama'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      run_id: ${{ steps.tim.outputs.run_id }}
+      matrix: ${{ steps.tim.outputs.matrix }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE: ${{ vars.ELEVENLABS_VOICE || 'Max' }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME || '19:00' }}
+      WAJIB_PERSETUJUAN: ${{ vars.WAJIB_PERSETUJUAN || 'true' }}
+      STATUS_LIVE_PUSH: "1"
+      CATATAN: ${{ inputs.catatan }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Set identitas git
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+      - name: Rara, Nara & Sora bekerja
+        id: tim
+        run: |
+          if [ "${{ inputs.uji }}" = "true" ]; then MODE="--dry-run"; elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then MODE="--pratinjau"; else MODE=""; fi
+          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run --sample --silent-audio"; fi
+          python -m bot.main --tahap rencana3d $MODE --catatan "$CATATAN"
+      - name: Simpan status
+        if: always() && inputs.contoh != true
+        run: |
+          git add docs/status.json data/
+          git diff --cached --quiet || git commit -m "rencana: $(date -u +%F)"
+          git pull --rebase -q && git push -q || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rencana
+          path: work/
+          retention-days: 3
+
+  # 2) Render 3D: tiap komputer merender potongan adegannya sendiri, bersamaan
+  render:
+    needs: rencana
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.rencana.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: bot/tiga_d/requirements-render.txt
+      - name: Pasang Blender (bpy)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 >/dev/null
+          pip install -q -r bot/tiga_d/requirements-render.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: rencana
+          path: work/
+      - name: Render potongan ${{ matrix.job }}
+        run: |
+          R=work/${{ needs.rencana.outputs.run_id }}
+          for i in 1 2; do python -m bot.tiga_d.render $R/rencana.json --job ${{ matrix.job }} $R/frames && break; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.job }}
+          path: work/${{ needs.rencana.outputs.run_id }}/frames/
+          retention-days: 2
+
+  # 3) Edo merakit video + subtitle + efek suara + musik, lalu kirim pratinjau Telegram (atau upload)
+  rakit:
+    needs: [rencana, render]
+    if: always() && needs.rencana.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME || '19:00' }}
+      WAJIB_PERSETUJUAN: ${{ vars.WAJIB_PERSETUJUAN || 'true' }}
+      STATUS_LIVE_PUSH: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Set identitas git
+        run: |
+          git config user.name "shorts-bot"
+          git config user.email "shorts-bot@users.noreply.github.com"
+      - uses: actions/download-artifact@v4
+        with:
+          name: rencana
+          path: work/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: work/${{ needs.rencana.outputs.run_id }}/frames/
+      - name: Edo merakit video
+        run: |
+          git pull -q || true
+          if [ "${{ inputs.uji }}" = "true" ]; then MODE="--dry-run"; elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then MODE="--pratinjau"; else MODE=""; fi
+          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run"; fi
+          python -m bot.main --tahap rakit3d --run-id ${{ needs.rencana.outputs.run_id }} $MODE
+      - name: Simpan riwayat & status
+        if: always() && inputs.contoh != true
         run: |
           git add docs/status.json data/
           git diff --cached --quiet || git commit -m "buat: $(date -u +%F)"
