@@ -33,14 +33,17 @@ def _col(p, key='color', d='#45e0ff'):
 
 # ------------------------------------------------------------------ 1. hero: satu benda diputar perlahan
 def hero(F, p):
-    _mulai(F, p, floor_z=-2.4)
+    _mulai(F, p)
     root, objs = benda.build(p.get('object'), 'hero', max_size=3.2)
+    bpy.context.view_layer.update()
+    zs = [(o.matrix_world @ Vector(c)).z for o in objs for c in o.bound_box] or [-1.2]
+    if (p.get('_tema') or 'studio') == 'laut':
+        g.seabed(F, z=min(zs) - 0.6)
+    else:
+        g.lantai(min(zs) - 0.01)  # benda berdiri di lantai mengilap
     root.rotation_euler = (0, 0, math.radians(-25)); root.keyframe_insert('rotation_euler', frame=0)
     root.rotation_euler = (0, 0, math.radians(-25 + p.get('spin_deg', 50))); root.keyframe_insert('rotation_euler', frame=F - 1)
     g.linearize(root)
-    root.location.z = 0.0; root.keyframe_insert('location', frame=0)
-    root.location.z = 0.15; root.keyframe_insert('location', frame=F // 2)
-    root.location.z = 0.0; root.keyframe_insert('location', frame=F - 1)
     cam = g.camera(30)
     labels = [str(x) for x in (p.get('labels') or [])][:4]
     bt = _beats(p, max(1, len(labels)), F)
@@ -52,12 +55,11 @@ def hero(F, p):
                 continue
             o.keyframe_insert('location', frame=f0)
             o.location = d * 1.7; o.keyframe_insert('location', frame=f0 + 18)
-    for i, t in enumerate(labels):
-        side = -1 if i % 2 == 0 else 1
-        lb = g.teks3d(t, (side * 1.05, -1.6, 2.0 - i * 0.9), size=0.34, cam=cam, name=f'lb{i}')
+    top = max(zs) if zs else 1.3
+    for i, t in enumerate(labels):  # label bertumpuk di atas benda (selalu masuk bingkai)
+        lb = g.teks3d(t, (0, -0.3, top + 0.55 + 0.55 * (len(labels) - 1 - i)), size=0.34, cam=cam, name=f'lb{i}')
         g.muncul(lb, bt[i])
-    g.cam_path(cam, [(0, (0.0, -10.5, 1.6), (0, 0, 0.2), 30), (F - 1, (0.6, -7.6, 1.0), (0, 0, 0.2), 32)])
-    g.dof(cam, [(0, (0, -1.0, 0.2)), (F - 1, (0, -1.0, 0.2))], 5.6)
+    g.sinema(cam, F, (0, 0, 0.1), 3.0, p.get('_shot', 'push'), p.get('_ang', 30))
 
 
 # ------------------------------------------------------------------ 2. globe: bumi + titik + busur koneksi
@@ -159,7 +161,7 @@ def layers(F, p):
             lab_loc = (x1 - 0.5, -1.2, r + 0.55 + (0.35 if i % 2 else 0))
         bpy.ops.object.shade_smooth()
         o.data.materials.append(m)
-        g.nyalakan(m, bt[i], 0.0, 1.2)
+        g.nyalakan(m, bt[i], 0.0, 0.45)
         if L.get('name'):
             lb = g.teks3d(str(L['name']), lab_loc, size=0.34, col=tuple(min(1, c * 1.3 + 0.25) for c in col), cam=cam, name=f'll{i}')
             g.muncul(lb, bt[i])
@@ -294,10 +296,9 @@ def compare(F, p):
             lv = g.teks3d(str(tv), (x, -0.4, top + 0.5), size=0.42, cam=cam, name=f'v{i}')
             g.muncul(lv, bt[i] + 14)
         if it.get('label'):
-            lb = g.teks3d(str(it['label']), (x, -1.0, -2.05), size=0.3, cam=cam, name=f'k{i}')
+            lb = g.teks3d(str(it['label']), (x, -1.1, -1.15), size=0.3, cam=cam, name=f'k{i}')
             g.muncul(lb, bt[i])
-    g.cam_path(cam, [(0, (0.0, -10.5, 1.4), (0, 0, 0.6), 30), (F - 1, (0.8, -9.0, 1.1), (0, 0, 0.6), 30)])
-    g.dof(cam, [(0, (0, 0, 0.5)), (F - 1, (0, 0, 0.5))], 6.0)
+    g.sinema(cam, F, (0, 0, 0.4), 3.4, p.get('_shot', 'push') if p.get('_shot') != 'orbit_low' else 'push', p.get('_ang', 15) * 0.5)
 
 
 # ------------------------------------------------------------------ 6. counter: angka besar menghitung naik
@@ -335,8 +336,9 @@ def counter(F, p):
         root, _ = benda.build(sub, 'ikon', root_loc=(0, 1.5, 2.6), max_size=1.4)
         root.rotation_euler = (0, 0, 0); root.keyframe_insert('rotation_euler', frame=0)
         root.rotation_euler = (0, 0, math.radians(120)); root.keyframe_insert('rotation_euler', frame=F - 1)
-    g.cam_path(cam, [(0, (0.0, -9.0, 1.1), (0, 0, 0.5), 30), (F - 1, (0.0, -7.6, 0.9), (0, 0, 0.5), 30)])
-    g.dof(cam, [(0, (0, 0, 0.5)), (F - 1, (0, 0, 0.5))], 6.0)
+    g.cam_path(cam, [(0, (-1.2, -9.0, 0.4), (0, 0, 0.7), 32), (F - 1, (0.8, -7.4, 0.2), (0, 0, 0.7), 34)])
+    g.handheld(cam)
+    g.dof(cam, [(0, (0, 0, 0.7)), (F - 1, (0, 0, 0.7))], 4.0)
 
 
 # ------------------------------------------------------------------ 7. steps: proses langkah demi langkah

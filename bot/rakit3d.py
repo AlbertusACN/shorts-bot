@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-from . import audio3d
+from . import audio3d, grade
 
 W, H = 1080, 1920
 FONT = str(Path(__file__).resolve().parent / "tiga_d" / "fonts" / "N.ttf")
@@ -82,7 +82,7 @@ def run(rencana: dict, frames_dir: Path, workdir: Path, out: Path, on_progress=N
         for f in range(a["frames"]):
             p = frames_dir / f"a{idx:02d}_f{f:04d}.jpg"
             if p.exists():
-                im = Image.open(p).convert("RGB")
+                im = grade.grade(Image.open(p).convert("RGB"))
                 if im.size != (W, H):
                     im = im.resize((W, H), Image.LANCZOS)
                 last = im
@@ -100,7 +100,7 @@ def run(rencana: dict, frames_dir: Path, workdir: Path, out: Path, on_progress=N
                         l2 = l2.copy(); l2.putalpha(l2.getchannel("A").point(lambda v: int(v * min(1, k * 1.6))))
                     fr.alpha_composite(l2, (W // 2 - l2.width // 2, int(H * CAP_Y) - l2.height // 2))
                     break
-            enc.stdin.write(fr.convert("RGB").tobytes())
+            enc.stdin.write(grade.grain(fr.convert("RGB"), i).tobytes())
             i += 1
             if on_progress and i % 100 == 0:
                 on_progress(i / total_frames)

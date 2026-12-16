@@ -104,16 +104,32 @@ def world():
     bg.inputs['Strength'].default_value = 1.0
 
 def light_setup():
+    """Pencahayaan sinematik: matahari lembut dari atas, key light hangat, fill dingin, rim light kuat dari belakang."""
     bpy.ops.object.light_add(type='SUN', location=(0, 0, 20))
-    sun = bpy.context.object; sun.data.energy = 3.0; sun.data.color = (0.7, 0.92, 1.0)
+    sun = bpy.context.object; sun.data.energy = 2.2; sun.data.color = (0.7, 0.92, 1.0)
     sun.rotation_euler = (math.radians(15), math.radians(-10), 0); sun.data.angle = math.radians(8)
-    bpy.ops.object.light_add(type='AREA', location=(4, -6, 6))
-    a = bpy.context.object; a.data.energy = 400; a.data.size = 6; a.data.color = (0.5, 0.85, 1.0)
-    a.rotation_euler = (math.radians(50), 0, math.radians(35))
-    bpy.ops.object.light_add(type='AREA', location=(-6, 6, 3))
-    r = bpy.context.object; r.data.energy = 250; r.data.size = 4; r.data.color = (0.75, 0.4, 1.0)
-    r.rotation_euler = (math.radians(70), 0, math.radians(-140))
+    # key: depan-kiri atas, sedikit hangat supaya benda tidak 'abu-abu datar'
+    bpy.ops.object.light_add(type='AREA', location=(-5, -6, 5))
+    k = bpy.context.object; k.data.energy = 650; k.data.size = 5; k.data.color = (1.0, 0.86, 0.72)
+    look_at(k, (0, 0, 0.3))
+    # fill: kanan, dingin & lemah
+    bpy.ops.object.light_add(type='AREA', location=(6, -5, 2))
+    fl = bpy.context.object; fl.data.energy = 220; fl.data.size = 6; fl.data.color = (0.5, 0.8, 1.0)
+    look_at(fl, (0, 0, 0.3))
+    # rim: belakang-atas, kuat, cyan -> garis terang di tepi benda
+    bpy.ops.object.light_add(type='AREA', location=(1.5, 6, 4.5))
+    r = bpy.context.object; r.data.energy = 1400; r.data.size = 3; r.data.color = (0.45, 0.9, 1.0)
+    look_at(r, (0, 0, 0.5))
+    # aksen ungu dari bawah-belakang
+    bpy.ops.object.light_add(type='AREA', location=(-4, 5, -1.5))
+    u = bpy.context.object; u.data.energy = 500; u.data.size = 4; u.data.color = (0.75, 0.4, 1.0)
+    look_at(u, (0, 0, 0.3))
+    for L in (k, fl, r, u):  # panel lampu tidak terlihat kamera / pantulan lantai
+        L.visible_camera = False
+        if L is not k:
+            L.visible_glossy = False
     return sun
+
 
 def _anim_value(node, f0, f1, v0, v1):
     node.outputs[0].default_value = v0; node.outputs[0].keyframe_insert('default_value', frame=f0)
@@ -325,6 +341,8 @@ def env(F, center=(0, 0, 0), floor_z=None, spread=12, laut=True):
     light_setup()
     if floor_z is not None and laut:
         seabed(F, z=floor_z)
+    elif floor_z is not None:
+        lantai(floor_z)
     cx, cy, cz = center
     god_rays(center=(cx - 3, cy + 5, cz), n=10 if laut else 6, spread=spread, frames=F)
     if laut:
@@ -408,3 +426,80 @@ def warna(hexs, default=(0.3, 0.85, 1.0)):
         return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
     except Exception:
         return default
+
+
+def lantai(z, jauh=22.0):
+    """Lantai studio gelap mengilap: bayangan kontak & pantulan. Memudar transparan menjauhi kamera
+    supaya tidak ada garis cakrawala yang kaku."""
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, z))
+    o = bpy.context.object
+    m = bpy.data.materials.new('lantai'); m.use_nodes = True; nt = m.node_tree; n = nt.nodes
+    p = n['Principled BSDF']
+    p.inputs['Base Color'].default_value = (0.012, 0.035, 0.06, 1)
+    p.inputs['Roughness'].default_value = 0.22; p.inputs['Coat Weight'].default_value = 0.6
+    cam = n.new('ShaderNodeCameraData')
+    mr = n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = jauh * 0.45
+    mr.inputs['From Max'].default_value = jauh
+    nt.links.new(cam.outputs['View Distance'], mr.inputs['Value'])
+    tr = n.new('ShaderNodeBsdfTransparent')
+    mix = n.new('ShaderNodeMixShader')
+    nt.links.new(mr.outputs[0], mix.inputs[0]); nt.links.new(p.outputs[0], mix.inputs[1]); nt.links.new(tr.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], n['Material Output'].inputs['Surface'])
+    o.data.materials.append(m)
+    return o
+
+
+def handheld(cam, kuat=0.006):
+    """Goyangan kamera halus seperti dipegang tangan (sinematik)."""
+    ad = cam.animation_data
+    if not ad or not ad.action:
+        return
+    for fc in _fcurves(ad.action):
+        if fc.data_path == 'rotation_euler':
+            nm = fc.modifiers.new('NOISE'); nm.scale = 45; nm.strength = kuat; nm.phase = fc.array_index * 17.0
+
+
+SHOTS = ('orbit_low', 'push', 'crane', 'arc_high')
+
+
+def sinema(cam, F, target, size=3.0, shot='push', ang=30, lens=35):
+    """Gerak kamera sinematik di sekitar target. size = perkiraan tinggi benda (untuk jarak)."""
+    tx, ty, tz = target
+    d = 2.3 * size + 1.5
+    a0 = math.radians(ang)
+    def p(r, h, a):
+        return (tx + r * math.sin(a), ty - r * math.cos(a), tz + h)
+    if shot == 'orbit_low':
+        keys = [(0, p(d, -0.25 * size, a0 - 0.45), (tx, ty, tz + 0.15 * size), lens),
+                (F - 1, p(d * 0.92, -0.15 * size, a0 + 0.35), (tx, ty, tz + 0.15 * size), lens)]
+    elif shot == 'crane':
+        keys = [(0, p(d * 1.05, 1.3 * size, a0), (tx, ty, tz - 0.1 * size), lens),
+                (F - 1, p(d * 0.9, 0.15 * size, a0 + 0.2), (tx, ty, tz + 0.05 * size), lens)]
+    elif shot == 'arc_high':
+        keys = [(0, p(d, 0.8 * size, a0 + 0.6), (tx, ty, tz), lens),
+                (F - 1, p(d, 0.6 * size, a0 - 0.5), (tx, ty, tz), lens)]
+    else:  # push: dorong masuk pelan
+        keys = [(0, p(d * 1.25, 0.35 * size, a0), (tx, ty, tz), lens - 3),
+                (F - 1, p(d * 0.85, 0.2 * size, a0 + 0.12), (tx, ty, tz), lens + 3)]
+    cam_path(cam, keys)
+    handheld(cam)
+    dof(cam, [(0, target), (F - 1, target)], 2.8)
+
+
+def detail(m, skala=18.0, kuat=0.08, kasar=0.15):
+    """Tekstur permukaan halus: bump noise + variasi kekasaran (goresan/serat), supaya tidak terlihat 'plastik CG'."""
+    nt = m.node_tree; n = nt.nodes
+    ps = [x for x in n if x.type == 'BSDF_PRINCIPLED']
+    if not ps:
+        return m
+    p = ps[0]
+    tc = n.new('ShaderNodeTexCoord')
+    no = n.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = skala; no.inputs['Detail'].default_value = 6
+    nt.links.new(tc.outputs['Object'], no.inputs['Vector'])
+    bump = n.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = kuat; bump.inputs['Distance'].default_value = 0.02
+    nt.links.new(no.outputs['Fac'], bump.inputs['Height']); nt.links.new(bump.outputs['Normal'], p.inputs['Normal'])
+    r0 = p.inputs['Roughness'].default_value
+    mr = n.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = max(0.02, r0 - kasar)
+    mr.inputs['To Max'].default_value = min(1.0, r0 + kasar)
+    nt.links.new(no.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs[0], p.inputs['Roughness'])
+    return m

@@ -84,6 +84,14 @@ PRESET = {
 
 
 def _bahan(kind, col, nama):
+    m = _bahan_dasar(kind, col, nama)
+    if kind in ('metal', 'matte', 'plastic', 'wood', 'soil', 'leaf'):
+        gaya.detail(m, skala={'wood': 6.0, 'soil': 30.0}.get(kind, 18.0),
+                    kuat={'metal': 0.04, 'plastic': 0.03}.get(kind, 0.1), kasar=0.12)
+    return m
+
+
+def _bahan_dasar(kind, col, nama):
     if kind == 'metal':
         return gaya.mat(nama, color=col, metal=0.9, rough=0.28, coat=0.2)
     if kind == 'glass':
@@ -110,9 +118,8 @@ def _bentuk(shape):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.5, segments=48, ring_count=24)
     elif shape in ('cube', 'rounded_box'):
         bpy.ops.mesh.primitive_cube_add(size=1)
-        if shape == 'rounded_box':
-            bv = bpy.context.object.modifiers.new('b', 'BEVEL'); bv.width = 0.08; bv.segments = 4
-            bv.limit_method = 'ANGLE'
+        bv = bpy.context.object.modifiers.new('b', 'BEVEL'); bv.limit_method = 'ANGLE'
+        bv.width, bv.segments = (0.08, 4) if shape == 'rounded_box' else (0.025, 2)
     elif shape == 'cylinder':
         bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=1, vertices=64)
         bv = bpy.context.object.modifiers.new('b', 'BEVEL'); bv.width = 0.02; bv.segments = 2; bv.limit_method = 'ANGLE'
@@ -132,8 +139,12 @@ def _bentuk(shape):
     else:
         bpy.ops.mesh.primitive_cube_add(size=1)
     o = bpy.context.object
-    if shape not in ('cube', 'pyramid'):
+    if shape not in ('pyramid',):
         bpy.ops.object.shade_smooth()
+        try:
+            o.data.set_sharp_from_angle(angle=math.radians(40))
+        except Exception:  # noqa: BLE001
+            pass
     return o
 
 

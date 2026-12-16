@@ -80,6 +80,8 @@ def buat(naskah: dict, suara: list[dict]) -> dict:
         a = {'template': tpl, 'frames': frames, 'focus_words': sc.get('focus_words') or [], 'mulai': round(t, 3), 'durasi': round(frames / FPS, 3),
              'narasi': sc['narration'], 'words': words, 'audio': sv['file'], 'audio_mulai': round(t + lead, 3),
              'sfx': sc.get('sfx', 'auto'), 'params': p}
+        p['_shot'] = ['push', 'orbit_low', 'crane', 'arc_high'][i % 4]
+        p['_ang'] = [30, -25, 15, -35][i % 4]
         if tpl == 'diorama':
             tanah = p.get('ground') or tanah
             p['ground'] = tanah
