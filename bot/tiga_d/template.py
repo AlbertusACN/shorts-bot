@@ -528,6 +528,64 @@ def _efek_masalah(F, prob, target, f0, cam):
         h.data.energy = 1500; h.data.keyframe_insert('energy', frame=f0 + 15)
 
 
+def _efek_positif(F, ef, target, f0, cam):
+    kind = (ef.get('kind') or 'sparkle').lower()
+    random.seed(21)
+    if kind in ('bacteria', 'microbes', 'worms', 'roots'):
+        col = g.warna(ef.get('color') or '#ff9b5c')
+        m = g.mat('mikro', color=col, rough=0.3, coat=0.5, emit=col, emit_str=1.5)
+        for k in range(40):
+            o = benda._bentuk('capsule'); o.data.materials.append(m); o.visible_shadow = False
+            s0 = random.uniform(0.08, 0.16); o.scale = (s0, s0 * 0.45, s0 * 0.45)
+            base = Vector((target.x + random.uniform(-0.9, 0.9), target.y + random.uniform(-0.9, 0.9), random.uniform(0.1, 0.9)))
+            o.location = base; o.rotation_euler = (random.uniform(0, 6), random.uniform(0, 6), random.uniform(0, 6))
+            g.muncul(o, f0 + k // 4, 8, skala=tuple(o.scale))
+            o.keyframe_insert('rotation_euler', frame=f0)
+            o.rotation_euler[2] += random.uniform(-3, 3); o.keyframe_insert('rotation_euler', frame=F - 1)
+            o.keyframe_insert('location', frame=f0)
+            o.location = base + Vector((random.uniform(-0.3, 0.3), random.uniform(-0.3, 0.3), random.uniform(-0.2, 0.3)))
+            o.keyframe_insert('location', frame=F - 1)
+    elif kind in ('heat', 'warm', 'sun', 'energy', 'power'):
+        c = (1, 0.55, 0.15) if kind != 'energy' and kind != 'power' else (0.3, 0.85, 1.0)
+        bpy.ops.object.light_add(type='POINT', location=(target.x, target.y - 0.4, target.z + 0.8))
+        h = bpy.context.object; h.data.color = c
+        h.data.energy = 0; h.data.keyframe_insert('energy', frame=max(0, f0 - 1))
+        for f in range(f0, F, 16):
+            h.data.energy = 700; h.data.keyframe_insert('energy', frame=f)
+            h.data.energy = 350; h.data.keyframe_insert('energy', frame=f + 8)
+        rm = g.emit_mat('cincin_hangat', c, 5)
+        for k in range(2):
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.8, minor_radius=0.02, location=(target.x, target.y, 0.04))
+            r = bpy.context.object; r.data.materials.append(rm)
+            r.scale = (0.001,) * 3; r.keyframe_insert('scale', frame=max(0, f0 - 1))
+            for f in range(f0 + k * 12, F, 24):
+                r.scale = (0.3,) * 3; r.keyframe_insert('scale', frame=f)
+                r.scale = (1.7,) * 3; r.keyframe_insert('scale', frame=f + 23)
+    elif kind in ('water', 'rain', 'flow'):
+        m = g.emit_mat('tetes', (0.3, 0.75, 1.0), 4)
+        for k in range(30):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=0.04, segments=10, ring_count=5)
+            o = bpy.context.object; o.data.materials.append(m); o.visible_shadow = False
+            x, y = target.x + random.uniform(-0.8, 0.8), target.y + random.uniform(-0.8, 0.8)
+            o.scale = (0.001,) * 3; o.keyframe_insert('scale', frame=max(0, f0 - 1)); o.scale = (1, 1, 2.5)
+            o.keyframe_insert('scale', frame=f0)
+            o.location = (x, y, 3.5 + random.uniform(0, 2)); o.keyframe_insert('location', frame=f0)
+            o.location = (x, y, 0.1); o.keyframe_insert('location', frame=f0 + 20)
+            for fc in g._fcurves(o.animation_data.action):
+                if fc.data_path == 'location':
+                    for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+                    fc.modifiers.new('CYCLES')
+    else:  # sparkle: kilau hijau naik
+        m = g.emit_mat('kilau_naik', (0.4, 1.0, 0.6), 6)
+        for k in range(26):
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=0.04, subdivisions=1)
+            o = bpy.context.object; o.data.materials.append(m); o.visible_shadow = False
+            base = Vector((target.x + random.uniform(-0.8, 0.8), target.y + random.uniform(-0.8, 0.8), random.uniform(0.1, 0.6)))
+            o.location = base; o.scale = (0.001,) * 3; o.keyframe_insert('scale', frame=max(0, f0 - 1))
+            o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=f0 + 4)
+            o.keyframe_insert('location', frame=f0); o.location = base + Vector((0, 0, 2.2)); o.keyframe_insert('location', frame=F - 1)
+
+
 def diorama(F, p):
     g.FOG_DENS = 0.018
     _mulai(F, dict(p, _tema='studio'), center=(0, 4, 0), spread=14)
@@ -570,11 +628,49 @@ def diorama(F, p):
                           strength=5, cam=cam, name='masalah')
             g.muncul(lb, fp + 4)
         fokus.append(tgt)
+    # angka besar melayang di atas diorama (pengganti adegan 'counter')
+    num = p.get('number')
+    if isinstance(num, dict) and num.get('value') is not None:
+        col = g.warna(num.get('color') or '#7ef0c4')
+        cu = bpy.data.curves.new('angka', 'FONT'); cu.font = g.font(); cu.size = 0.95
+        cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = 0.08; cu.bevel_depth = 0.015; cu.body = '0'
+        o = bpy.data.objects.new('angka', cu); bpy.context.collection.objects.link(o)
+        o.location = (0, 0.6, 3.3); o.rotation_euler = (math.radians(90), 0, 0)
+        o.data.materials.append(g.mat('angka_m', color=col, emit=col, emit_str=3.5, coat=0.5, fog=False))
+        c2 = o.constraints.new('DAMPED_TRACK'); c2.target = cam; c2.track_axis = 'TRACK_Z'
+        f1 = _beats({'_beats': [num.get('_beat')]}, 1, F, 0.55)[0]
+        f0 = max(1, min(g.T(0.4), f1 - g.T(1.0)))
+        g.muncul(o, f0, 8, skala=(1, 1, 1))
+        bpy.context.scene['penghitung'] = json.dumps({
+            'obj': 'angka', 'value': float(num.get('value') or 0), 'prefix': str(num.get('prefix') or ''),
+            'suffix': str(num.get('suffix') or ''), 'decimals': int(num.get('decimals') or 0), 'f0': f0, 'f1': f1})
+        if num.get('label'):
+            lb = g.teks3d(str(num['label']), (0, 0.6, 2.55), size=0.36, col=col, cam=cam, name='angka_lbl')
+            g.muncul(lb, f0)
+    # efek positif pada satu benda: bakteri bekerja, panas, kilau, air mengalir
+    ef = p.get('effect')
+    if isinstance(ef, dict) and ef.get('kind'):
+        tgt = posisi.get(ef.get('target')) or Vector((0, 0, 0.5))
+        fe = _beats({'_beats': [ef.get('_beat')]}, 1, F, 0.2)[0]
+        _efek_positif(F, ef, tgt, fe, cam)
+        if ef.get('label'):
+            lb = g.teks3d(str(ef['label']), (tgt.x, tgt.y - 0.6, tgt.z + 1.5), size=0.34, cam=cam, name='efek_lbl')
+            g.muncul(lb, fe + 4)
+        if not p.get('focus'):
+            fokus.append(tgt)
     # kamera: mulai dekat bagian yang berubah, lalu mundur memperlihatkan seluruh diorama
     c = fokus[0] if fokus else Vector((0, 0, 0.5))
     ang = math.radians(float(p.get('_cam_angle', 35)))
     def pos(r, h, a):
         return (r * math.sin(a), -r * math.cos(a), h)
+    if p.get('focus') in posisi:  # tetap dekat satu bagian (melihat 'ke dalam')
+        c = posisi[p['focus']]
+        g.cam_path(cam, [
+            (0, (c.x + pos(5.2, 3.4, ang)[0], c.y + pos(5.2, 3.4, ang)[1], 3.4), (c.x, c.y, 0.2), 30),
+            (F - 1, (c.x + pos(4.2, 2.6, ang + math.radians(25))[0], c.y + pos(4.2, 2.6, ang + math.radians(25))[1], 2.6),
+             (c.x, c.y, 0.3), 30)])
+        g.dof(cam, [(0, (c.x, c.y, 0.3)), (F - 1, (c.x, c.y, 0.3))], 5.0)
+        return
     g.cam_path(cam, [
         (0, (c.x * 0.5 + pos(7.0, 5.0, ang)[0], c.y * 0.5 + pos(7.0, 5.0, ang)[1], 5.0), (c.x * 0.7, c.y * 0.7, -0.4), 30),
         (F - 1, pos(8.4, 7.6, ang + math.radians(18)), (0, 0, -0.9), 30)])

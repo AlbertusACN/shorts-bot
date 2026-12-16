@@ -176,6 +176,22 @@ def _efek_adegan(sfx, a, sedih):
                 sfx.add(lp(noise(max(1.0, dur - tb)), 1200) * 0.2, t0 + tb, 0.4)
         elif beats:
             sfx.add(shimmer(1046.5, 4), t0 + beats[-1] + 0.5, 0.18)
+        num = p.get('number')
+        if isinstance(num, dict):
+            end = num.get('_beat') if num.get('_beat') is not None else dur * 0.55
+            st0 = max(0.3, end - 1.6)
+            sfx.add(riser(max(0.6, end - st0)), t0 + st0, 0.25)
+            for k in range(int((end - st0) * 14)):
+                sfx.add(tick(), t0 + st0 + k / 14, 0.22)
+            sfx.add(boom(), t0 + end, 0.4); sfx.add(bell(1568, 1.6), t0 + end, 0.22)
+        ef = p.get('effect')
+        if isinstance(ef, dict):
+            te = ef.get('_beat') if ef.get('_beat') is not None else dur * 0.2
+            kind = (ef.get('kind') or '')
+            if kind in ('water', 'rain', 'flow'):
+                sfx.add(stream(max(1.0, dur - te - 0.2), 18, 2500, 5000), t0 + te, 0.15)
+            else:
+                sfx.add(shimmer(784, 6, 0.09), t0 + te, 0.2)
     elif tpl == 'counter':
         end = beats[0] if beats else dur * 0.55
         sfx.add(riser(max(0.6, end - 0.3)), t0 + 0.3, 0.3)

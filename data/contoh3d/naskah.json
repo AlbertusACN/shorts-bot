@@ -188,39 +188,30 @@
   },
   {
    "narration": "Inside, the layers do the work. Green scraps bring nitrogen. Brown leaves bring carbon.",
-   "template": "layers",
+   "template": "diorama",
    "params": {
-    "shape": "slab",
-    "layers": [
-     {
-      "name": "Soil",
-      "color": "#6b4a32"
-     },
-     {
-      "name": "Scraps",
-      "color": "#7fb83a"
-     },
-     {
-      "name": "Leaves",
-      "color": "#c98b3a"
-     }
-    ]
+    "focus": "lid",
+    "effect": {
+     "kind": "sparkle",
+     "label": "Green + brown",
+     "target": "lid"
+    }
    },
    "focus_words": [
-    "layers",
-    "green",
-    "brown"
+    "green"
    ],
    "sfx": "auto"
   },
   {
    "narration": "And billions of tiny bacteria start eating. That is why the pile gets hot.",
-   "template": "swarm",
+   "template": "diorama",
    "params": {
-    "shape": "capsule",
-    "color": "#ff9b5c",
-    "label": "Bacteria",
-    "count": 120
+    "focus": "lid",
+    "effect": {
+     "kind": "bacteria",
+     "label": "Bacteria",
+     "target": "lid"
+    }
    },
    "focus_words": [
     "bacteria"
@@ -334,12 +325,13 @@
   },
   {
    "narration": "A family throws away up to fifty kilograms of food scraps every month.",
-   "template": "counter",
+   "template": "diorama",
    "params": {
-    "value": 50,
-    "suffix": " kg",
-    "label": "food scraps per month",
-    "color": "#7ef0c4"
+    "number": {
+     "value": 50,
+     "suffix": " kg",
+     "label": "food scraps per month"
+    }
    },
    "focus_words": [
     "kilograms"

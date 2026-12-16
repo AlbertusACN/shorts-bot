@@ -46,7 +46,8 @@ def _ketukan(words: list, focus: list[str], n: int) -> list:
 
 def jumlah_ketukan(tpl: str, p: dict) -> int:
     if tpl == 'diorama':
-        return len(p.get('add') or []) + (1 if p.get('problem') else 0)
+        return (len(p.get('add') or []) + (1 if p.get('problem') else 0) + (1 if p.get('number') else 0)
+                + (1 if p.get('effect') else 0))
     if tpl == 'layers':
         return len(p.get('layers') or [])
     if tpl == 'steps':
@@ -84,8 +85,10 @@ def buat(naskah: dict, suara: list[dict]) -> dict:
             p['ground'] = tanah
             k = len(p.get('add') or [])
             a['_beats'] = beats[:k]
-            if p.get('problem') and isinstance(p['problem'], dict):
-                p['problem']['_beat'] = beats[k] if len(beats) > k else None
+            for key in ('problem', 'number', 'effect'):
+                if p.get(key) and isinstance(p[key], dict):
+                    p[key]['_beat'] = beats[k] if len(beats) > k else None
+                    k += 1
             a['_dunia'] = [d for d in dunia]
             p['_cam_angle'] = cam
             cam = -cam if cam > 0 else abs(cam) + 5  # ganti sisi supaya tidak monoton

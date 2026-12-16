@@ -41,39 +41,29 @@ SYSTEM_NASKAH = (
 )
 
 TEMPLATE_DOC = """
-SCENE TEMPLATES (pick one per scene; params_json is a JSON object string):
-- diorama: THE MAIN ONE. A floating square plot of ground (6x6 units, x and y from -3 to 3, camera looks from -y)
-  that keeps everything added in earlier diorama scenes. Use it for every stage of the upgrade chain.
-  params: {"ground": "grass|soil|sand|concrete|water" (first diorama scene only),
-           "add": [up to 3 new things: {"id": "short_id", "label": "2-3 words", "pos": [x, y], "size": 0.5-3.0,
-                   "flat": true only for holes/mats lying on the ground, "turn": degrees,
-                   "object": OBJECT}],
-           "remove": ["id", ...] (things replaced by an upgrade),
-           "show_final": true -> shows the FINISHED system (use it for the hook scene, before the story restarts
-                         from the empty plot; the scene after it should be a diorama with the first build),
-           "problem": {"kind": "flies|smell|smoke|flood|heat|pests|warning", "label": "2-4 words", "target": "id"} or null}
-  Plan positions so things do not overlap; keep the middle readable. A problem scene usually adds nothing and sets
-  problem; the next scene adds the solution (problem effects disappear automatically).
-- counter: a big glowing number counting up. {"value": 50, "prefix": "", "suffix": " kg", "decimals": 0,
-  "label": "compost per month", "color": "#7ef0c4", "object": OBJECT or omitted}
-- compare: 2-4 bars or spheres growing to their values. {"items": [{"label": "Landfill", "value": 100,
-  "value_text": "100 kg", "color": "#ff7a59"}], "shape": "bar|sphere"}
-- layers: layers that light up one by one (inside of something). {"shape": "slab|cylinder|sphere",
-  "layers": [{"name": "Soil", "color": "#6b4a32"}] (innermost/bottom first, 2-6)}
-- flow: glowing particles moving through a pipe/path (water, air, electricity, nutrients). {"path":
-  "straight|wave|zigzag|spiral|loop", "color": "#4fc3ff", "speed": 1.0, "label": "", "label_start": "",
-  "label_end": "", "from_object": OBJECT, "to_object": OBJECT}
-- steps: 2-5 stations along a line, a glowing orb travels between them. {"steps": [{"label": "Food waste",
-  "color": "#c98b3a", "object": OBJECT}], "color": "#45e0ff"}
-- swarm: a micro world of many small floating things (bacteria, molecules, seeds). {"shape":
-  "sphere|capsule|cube", "color": "#ff9b5c", "count": 120, "label": "Bacteria", "object": OBJECT}
-- hero: one object turning slowly, optional exploded view. {"object": OBJECT, "labels": ["up to 4"],
-  "explode": false}
-- globe: Earth with glowing points and arcs. {"points": [[lat, lon, "label"]], "connections": [[0, 1]],
-  "color": "#45e0ff"}
+ONE LANDSCAPE PER VIDEO (owner's rule): every scene uses the "diorama" template, the same floating square plot
+of ground that keeps everything added before. Explain numbers, insides and processes ON this diorama
+(floating number, effects on an object, camera focus), never by cutting to another place.
+
+diorama params (params_json):
+  {"ground": "grass|soil|sand|concrete|water" (first scene only; the plot is 6x6 units, x and y from -3 to 3,
+             camera looks from -y),
+   "add": [up to 3 new things: {"id": "short_id", "label": "2-3 words", "pos": [x, y], "size": 0.5-3.0,
+           "flat": true only for holes/mats lying on the ground, "turn": degrees, "object": OBJECT}],
+   "remove": ["id", ...] (things replaced by an upgrade),
+   "problem": {"kind": "flies|smell|smoke|flood|heat|pests|warning", "label": "2-4 words", "target": "id"} or omit,
+   "effect": {"kind": "bacteria|heat|energy|water|sparkle", "label": "2-3 words", "target": "id"} or omit
+             (a positive process happening at a thing: microbes working, heat, power, water, growth),
+   "number": {"value": 50, "prefix": "", "suffix": " kg", "decimals": 0, "label": "compost per month",
+              "color": "#7ef0c4"} or omit (big glowing number counting up above the diorama),
+   "focus": "id" or omit (camera stays close on that thing instead of pulling back to the whole plot),
+   "show_final": true or omit (shows the FINISHED system; use it for the hook scene, then the next scene
+                 starts the story on the empty plot)}
+Plan positions so things do not overlap; keep the middle readable. A problem scene usually adds nothing and sets
+problem; the next scene adds the fix (problem effects disappear automatically).
 
 OBJECT = {"preset": "battery|lightbulb|chip|gear|water_drop|atom|house|phone|tree|rocket|cell|coin|magnet|globe"}
-  or build it from simple parts (preferred for specific things like a compost bin, a pit, a worm box):
+  or build it from simple parts (preferred for specific things like a compost bin, a pit, a solar panel):
   {"parts": [{"shape": "sphere|cube|rounded_box|cylinder|cone|torus|capsule|pyramid", "pos": [x, y, z],
   "size": [sx, sy, sz], "rot": [deg_x, deg_y, deg_z], "color": "#rrggbb",
   "material": "matte|plastic|metal|glass|glow|wood|soil|water|leaf|hole"}]}
@@ -95,11 +85,10 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "narration": {"type": "string", "description": "1-3 short sentences, max 32 words"},
-                    "template": {"type": "string",
-                                 "enum": ["diorama", "counter", "compare", "layers", "flow", "steps", "swarm", "hero", "globe"]},
+                    "template": {"type": "string", "enum": ["diorama"]},
                     "params_json": {"type": "string", "description": "JSON object with the template params"},
                     "focus_words": {"type": "array", "items": {"type": "string"},
-                                    "description": "For each item that appears (each 'add' thing, problem, layer, step, bar, counter end) in order: one word from THIS narration spoken at the moment it should appear"},
+                                    "description": "In this order: one word from THIS narration for each 'add' thing, then the problem, then the number (when it should stop counting), then the effect, spoken at the moment it should appear"},
                     "sfx": {"type": "string", "enum": ["auto", "build", "problem", "success", "whoosh", "calm"]},
                 },
                 "required": ["narration", "template", "params_json", "focus_words", "sfx"],
@@ -156,8 +145,8 @@ Write a 70-90 second Short (190-240 words of narration total) as an UPGRADE CHAI
 4. Finale: the whole efficient system, with one satisfying number.
 5. Last line: a short question or invitation to follow for the next build (no "like and subscribe" spam).
 
-Direct it visually: most scenes use the diorama template so the same plot grows. Insert counter/compare/
-layers/flow/swarm/steps scenes only where a number, a comparison or an inside view helps (2-4 times).
+Direct it visually: ONE diorama for the whole video. The same plot grows scene by scene; numbers float above it,
+processes show as effects on its objects, and the camera can focus on one part.
 {TEMPLATE_DOC}"""
     prompt += pelajaran.untuk_prompt("naskah")
     if catatan:
