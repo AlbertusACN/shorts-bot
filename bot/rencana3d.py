@@ -15,8 +15,8 @@ from pathlib import Path
 FPS = 24
 JEDA = 0.35          # detik jeda setelah tiap adegan
 EKOR = 1.6           # detik tambahan di akhir video
-MAKS_JOB = 18        # komputer render paralel (batas gratis GitHub 20)
-MIN_POTONG = 60      # frame minimum per potongan
+MAKS_JOB = 20        # komputer render paralel (batas gratis GitHub 20)
+MIN_POTONG = 50      # frame minimum per potongan
 
 
 def _norm(w: str) -> str:

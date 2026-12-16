@@ -1,4 +1,22 @@
-# Bot YouTube Shorts "Fakta Unik"
+# Bot YouTube Shorts OhTernyata
+
+> **Format sekarang (sejak 2026-12-16): video edukasi 3D berbahasa Inggris** bergaya video "Cara Kerja Fiber Optik".
+> Ceritanya "naik level": mulai dari sesuatu yang kecil ("Congrats, you now have..."), muncul masalah, lalu solusi,
+> berulang sampai jadi sistem yang bermanfaat. Visualnya diorama 3D (Blender) yang terus bertambah isinya.
+> Format lama (gambar AI + suara Indonesia) masih bisa dipakai dengan Variable `VIDEO_FORMAT` = `lama`.
+
+## Cara kerja video 3D
+
+1. **Rara** mencari ide cerita "naik level" yang nyata dan memverifikasinya lewat web.
+2. **Nara** menulis naskah bahasa Inggris dan memilih "kotak lego" adegan 3D untuk tiap kalimat
+   (diorama, angka menghitung, perbandingan, lapisan, aliran, langkah proses, dunia mikro, benda diputar, bola dunia).
+3. **Sora** merekam narasi dengan ElevenLabs (suara "Max") dan mencatat waktu tiap kata, supaya benda muncul
+   tepat saat namanya diucapkan dan subtitle menyala per kata.
+4. **Render paralel**: video dibagi ke ±18 komputer GitHub yang merender bersamaan (Blender Cycles, gratis untuk repo publik).
+   Satu video ±80 detik selesai sekitar 20–40 menit.
+5. **Edo** menggabungkan semuanya + efek suara + musik latar, lalu video dikirim ke Telegram untuk disetujui seperti biasa.
+
+Uji tampilan tanpa kunci API: **Actions → Buat video harian → Run workflow**, centang *Pakai cerita contoh*.
 
 Setiap hari pukul **12:00 WIB** GitHub Actions menjalankan 5 "karyawan AI". Video dikirim ke **Telegram** kamu dengan tombol **✅ Setujui / 🔁 Buat ulang / ⏭ Lewati**. Hanya video yang kamu setujui yang diunggah, dan tayang tepat **19:00 WIB**.
 
@@ -42,6 +60,7 @@ Buat repo baru, lalu upload semua isi folder ini. Pilih **Public** kalau mau das
 | Secret | Dari mana | Biaya |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | platform.claude.com → API Keys | ±Rp 4.000–6.000 per video (±Rp 150 rb/bulan) |
+| `ELEVENLABS_API_KEY` | elevenlabs.io → Developers → API Keys (izin Text to Speech + Voices) | 1 video ±1.400 karakter; harian butuh paket Creator (±$22/bulan) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Langkah 2b | Gratis |
 | `REPLICATE_API_TOKEN` (opsional) | replicate.com, lalu isi Variable `IMAGE_PROVIDER` = `replicate`. Lebih stabil daripada versi gratis | ±Rp 700 per video |
 | `PEXELS_API_KEY` | pexels.com/api (opsional, cadangan bila gambar AI gagal) | Gratis |
