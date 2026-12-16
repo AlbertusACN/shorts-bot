@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T05:00:18+00:00",
+  "updated_at": "2026-12-16T05:01:26+00:00",
   "agents": [
     {
       "id": "riset",
@@ -22,9 +22,9 @@
     },
     {
       "id": "editor",
-      "status": "working",
-      "task": "Menggabungkan video & subtitle",
-      "progress": 0.82
+      "status": "done",
+      "task": "Video 3D siap",
+      "progress": 1.0
     },
     {
       "id": "upload",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:28:23+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-14T13:28:55+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T04:31:22+00:00",
       "agent": "suara",
       "msg": "Suara selesai, 84 detik, dibagi ke 18 komputer render"
+    },
+    {
+      "t": "2026-12-16T05:01:26+00:00",
+      "agent": "editor",
+      "msg": "Render selesai (39.2 MB)"
     }
   ],
   "posted_total": 0
