@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-2244",
-  "updated_at": "2026-12-16T15:45:59+00:00",
+  "updated_at": "2026-12-16T15:47:04+00:00",
   "agents": [
     {
       "id": "riset",
@@ -18,7 +18,7 @@
       "id": "suara",
       "status": "working",
       "task": "Merekam suara narasi",
-      "progress": 0.05
+      "progress": 0.5
     },
     {
       "id": "editor",
