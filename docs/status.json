@@ -1,12 +1,12 @@
 {
   "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T04:31:13+00:00",
+  "updated_at": "2026-12-16T04:31:15+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "working",
-      "task": "Mencari ide cerita 'naik level'",
-      "progress": 0.2
+      "status": "done",
+      "task": "Topik: Empty backyard to compost system",
+      "progress": 1.0
     },
     {
       "id": "naskah",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:13:28+00:00",
-      "agent": "suara",
-      "msg": "Suara selesai, 93 detik"
-    },
     {
       "t": "2026-12-14T13:20:30+00:00",
       "agent": "editor",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T04:31:13+00:00",
       "agent": "riset",
       "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-16T04:31:15+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Empty backyard to compost system"
     }
   ],
   "posted_total": 0
