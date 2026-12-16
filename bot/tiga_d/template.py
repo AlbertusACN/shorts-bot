@@ -378,7 +378,7 @@ def steps(F, p):
             orb.keyframe_insert('location', frame=max(bt[i] + 1, bt[i + 1] - 10))
     keys = []
     for i in range(n):
-        keys.append((max(0, bt[i] - 8) if i else 0, (xs[i] * 0.85, -8.6, 1.5), (xs[i] * 0.85, 0, 0.0), 28))
+        keys.append((max(0, bt[i] - 8) if i else 0, (xs[i] * 0.6, -10.5, 1.8), (xs[i] * 0.6, 0, 0.0), 28))
     keys.append((F - 1, (xs[-1] * 0.6, -10.0, 1.9), (xs[-1] * 0.5, 0, 0.0), 28))
     ks, last = [], -1
     for k in keys:

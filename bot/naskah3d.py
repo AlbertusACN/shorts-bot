@@ -1,8 +1,8 @@
-"""Format EDUKASI 3D (bahasa Inggris): Rara mencari ide 'naik level', Nara menulis naskah + rencana adegan 3D.
+"""Format EDUKASI 3D (bahasa Inggris): Rara mencari topik "cara kerja sesuatu", Nara menulis naskah + adegan 3D.
 
-Gaya cerita (permintaan pemilik channel, 2026-12-16): mulai dari sesuatu yang kecil/kosong
-("Congrats, you now have ..."), lalu muncul MASALAH, lalu SOLUSI, ulangi, sampai jadi sistem
-yang bermanfaat dan efisien. Visualnya satu diorama 3D yang terus bertambah isinya.
+Gaya (pemilik channel, 2026-12-16): edukasi murni seperti video "How the Internet Crosses the Ocean"
+(fiber optik): hook pertanyaan, penjelasan langkah demi langkah, 2-3 fakta yang bikin kagum, penutup.
+(Konsep cerita "naik level" sempat dicoba lalu dibatalkan pemilik channel.)
 """
 from __future__ import annotations
 
@@ -11,26 +11,22 @@ import random
 
 from . import llm, pelajaran
 
-# Ide awal supaya topik bervariasi (Rara bebas memilih ide lain yang sejenis)
-BENIH = [
-    "an empty backyard", "a small balcony", "a single rain barrel", "one solar panel", "a tiny fish pond",
-    "an empty rooftop", "a pile of kitchen scraps", "a dry patch of land", "an old shipping container",
-    "a single beehive", "a small chicken coop", "a broken bicycle", "a bucket of plastic bottles",
-    "an empty classroom garden", "a small stream next to a village", "a single cow on a farm",
-    "a vacant city lot", "a home with high electricity bills", "a village without clean water",
-    "a small coffee stall", "a flat roof in a hot city", "a garage full of junk",
-    "a tiny empty island", "a patch of desert", "a bare mountain slope", "a flooded rice field",
-    "an abandoned mine", "a single tree in a hot city", "a small boat and an empty sea", "one drop of seawater",
-    "a cave", "a cold room in winter", "a pile of old phones", "an empty space station module",
-    "a dead coral reef", "a muddy road in the rainy season", "a village at night with no electricity",
+# Bidang topik supaya bervariasi (Rara bebas memilih topik lain yang sejenis)
+BIDANG = [
+    "internet and communication infrastructure", "electricity and power grids", "water supply and sewage",
+    "the human body", "everyday household devices", "transportation (planes, ships, trains, cars)",
+    "space and satellites", "weather and climate", "oceans and deep sea", "food production and factories",
+    "construction and giant structures", "computers and chips", "medicine and vaccines", "energy (solar, wind, nuclear)",
+    "animals with amazing abilities", "earth and geology (volcanoes, earthquakes)", "money and payments",
+    "recycling and waste", "light, sound and physics around us", "farming and plants",
 ]
 
 SYSTEM_RISET = (
-    "You are Rara, the researcher for an English-language YouTube Shorts channel of 3D animated explainers. "
-    "Every video is an 'upgrade chain' story: start with something small or empty, then a real problem appears, "
-    "then a practical solution, repeated, until it becomes a useful and efficient system. Every step must be "
-    "realistic and backed by facts you verify with web search (agriculture agencies, universities, engineering "
-    "sources, NGOs, encyclopedias). Prefer numbers people can picture (kg per month, liters, days, percent)."
+    "You are Rara, the researcher for an English-language YouTube Shorts channel of 3D animated explainers "
+    "about how things work (like 'How the Internet Crosses the Ocean'). You pick topics people use or see every "
+    "day but never understood, with a strong 'wow' angle, and you verify every fact with web search "
+    "(encyclopedias, universities, engineering sources, agencies, reputable media). Prefer numbers people can "
+    "picture (speeds, distances, sizes, counts)."
 )
 
 SYSTEM_NASKAH = (
@@ -41,9 +37,25 @@ SYSTEM_NASKAH = (
 )
 
 TEMPLATE_DOC = """
-ONE LANDSCAPE PER VIDEO (owner's rule): every scene uses the "diorama" template, the same floating square plot
-of ground that keeps everything added before. Explain numbers, insides and processes ON this diorama
-(floating number, effects on an object, camera focus), never by cutting to another place.
+SCENE TEMPLATES (pick one per scene; params_json is a JSON object string):
+- hero: one object turning slowly, optional exploded view. {"object": OBJECT, "labels": ["up to 4"], "explode": false}
+- layers: layers that light up one by one (the inside of something). {"shape": "slab|cylinder|sphere",
+  "layers": [{"name": "Core", "color": "#45e0ff"}] (innermost/bottom first, 2-6)}
+- flow: glowing particles moving through a pipe/path (light, water, air, electricity, data). {"path":
+  "straight|wave|zigzag|spiral|loop", "color": "#4fc3ff", "speed": 1.0, "label": "", "label_start": "",
+  "label_end": "", "from_object": OBJECT, "to_object": OBJECT}
+- steps: 2-5 stations along a line, a glowing orb travels between them (a process). {"steps": [{"label": "Phone",
+  "color": "#45e0ff", "object": OBJECT}], "color": "#45e0ff"}
+- counter: a big glowing number counting up. {"value": 200000, "prefix": "", "suffix": " km/s", "decimals": 0,
+  "label": "speed of light in glass", "color": "#7ef0c4", "object": OBJECT or omitted}
+- compare: 2-4 bars or spheres growing to their values. {"items": [{"label": "Copper", "value": 1,
+  "value_text": "1x", "color": "#ff7a59"}], "shape": "bar|sphere"}
+- globe: Earth with glowing points and arcs. {"points": [[lat, lon, "label"]], "connections": [[0, 1]],
+  "color": "#45e0ff"}
+- swarm: a micro world of many small floating things (molecules, cells, electrons). {"shape":
+  "sphere|capsule|cube", "color": "#ff9b5c", "count": 120, "label": "Electrons", "object": OBJECT}
+- diorama: a floating square plot of ground where things appear (good for places: a house, a city block, a farm,
+  a power plant). It keeps things added in earlier diorama scenes. Params below.
 
 diorama params (params_json):
   {"ground": "grass|soil|sand|concrete|water" (first scene only; the plot is 6x6 units, x and y from -3 to 3,
@@ -85,10 +97,11 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "narration": {"type": "string", "description": "1-3 short sentences, max 32 words"},
-                    "template": {"type": "string", "enum": ["diorama"]},
+                    "template": {"type": "string",
+                                 "enum": ["hero", "layers", "flow", "steps", "counter", "compare", "globe", "swarm", "diorama"]},
                     "params_json": {"type": "string", "description": "JSON object with the template params"},
                     "focus_words": {"type": "array", "items": {"type": "string"},
-                                    "description": "In this order: one word from THIS narration for each 'add' thing, then the problem, then the number (when it should stop counting), then the effect, spoken at the moment it should appear"},
+                                    "description": "One word from THIS narration for each item that appears, in order, spoken at the moment it should appear (each label/layer/step/bar/arc; counter: when it stops; diorama: each 'add', then problem, number, effect)"},
                     "sfx": {"type": "string", "enum": ["auto", "build", "problem", "success", "whoosh", "calm"]},
                 },
                 "required": ["narration", "template", "params_json", "focus_words", "sfx"],
@@ -105,25 +118,24 @@ SCHEMA = {
 
 
 def riset(history_topics: list[str], catatan: str = "") -> dict:
-    benih = random.sample(BENIH, 4)
+    bidang = random.sample(BIDANG, 3)
     recent = "\n".join(f"- {t}" for t in history_topics[-60:]) or "- (none yet)"
-    prompt = f"""Find ONE upgrade-chain story for today's video. The examples below are only inspiration: pick whatever
-is most fascinating and surprising (home projects, farming, energy, water, cities, nature restoration,
-survival, space, science, engineering marvels). Possible starting points:
-{', '.join(benih)}.
+    prompt = f"""Find ONE "how does it work" topic for today's video. Inspiration areas (or pick anything more
+fascinating): {', '.join(bidang)}.
 
 Requirements:
-- Start small and concrete (e.g. "an empty backyard"). First upgrade gives a satisfying "Congrats, you now have X".
-- Then 4-6 rounds of: a real problem that appears -> the practical fix (with a real number or fact each time).
-- End with a useful, efficient system and one surprising number (money saved, kg produced, water collected...).
-- Everything must be physically buildable by a normal person or a village; verify with web search.
+- Something people know but don't understand (e.g. how the internet crosses the ocean, how a fridge makes cold,
+  how planes stay up, how your phone finds you on a map).
+- A hook that makes people stop scrolling in 3 seconds (a surprising question or fact).
+- 4-6 clear explanation steps that can be SHOWN with simple 3D objects (cut-away views, flows, layers, globes).
+- 3-5 verified 'wow' facts with numbers.
 - Do NOT repeat these topics:
 {recent}
 
 End your answer with one ```json``` block:
-{{"topik": "short topic name", "awal": "starting point", "akhir": "final system",
-  "tahap": [{{"masalah": "problem (empty for the first build)", "solusi": "fix", "fakta": "verified fact/number"}}],
-  "fakta_kunci": ["3-5 verified facts with numbers"], "sumber": ["urls"]}}"""
+{{"topik": "short topic name", "hook": "surprising opening question/fact",
+  "langkah": ["explanation step 1", "..."], "fakta_kunci": ["3-5 verified facts with numbers"],
+  "sumber": ["urls"]}}"""
     prompt += pelajaran.untuk_prompt("riset")
     if catatan:
         prompt += f"\n\nNote from the channel owner for this video (must follow; may be in Indonesian): {catatan}"
@@ -136,17 +148,16 @@ def naskah(riset_data: dict, catatan: str = "") -> dict:
     prompt = f"""Research from Rara:
 {json.dumps(riset_data, ensure_ascii=False, indent=2)}
 
-Write a 70-90 second Short (190-240 words of narration total) as an UPGRADE CHAIN:
-1. Hook (scene 1): open with the payoff or the first win, e.g. "Congratulations. You now own a machine that
-   turns garbage into gold." Make the viewer want to see how.
-2. Start small: the empty starting point, then the first simple build ("Dig a hole, 2 by 2 meters...").
-3. Repeat: a problem appears ("But soon... flies. And the smell.") -> the fix ("So you add...").
-   Each round should feel like leveling up. 4-6 rounds.
-4. Finale: the whole efficient system, with one satisfying number.
-5. Last line: a short question or invitation to follow for the next build (no "like and subscribe" spam).
+Write a 70-90 second Short (190-240 words of narration total) that explains how it works, in the style of
+"How the Internet Crosses the Ocean":
+1. Hook (scene 1): a surprising question or fact that makes people stop scrolling.
+2. Explain step by step, one idea per scene, going from the familiar outside to the hidden inside.
+3. Add 2-3 'wow' facts with numbers (speed, size, distance, count).
+4. Close with one memorable summary line, then a short invitation to follow for the next "how it works".
 
-Direct it visually: ONE diorama for the whole video. The same plot grows scene by scene; numbers float above it,
-processes show as effects on its objects, and the camera can focus on one part.
+Direct it visually: pick the template that SHOWS each sentence best. Keep one consistent look and color palette
+for the whole video; reuse the same main object across scenes (same OBJECT recipe and colors) so it feels like
+one world. 9-13 scenes.
 {TEMPLATE_DOC}"""
     prompt += pelajaran.untuk_prompt("naskah")
     if catatan:
