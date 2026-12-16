@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-2244",
-  "updated_at": "2026-12-16T15:45:24+00:00",
+  "updated_at": "2026-12-16T15:45:57+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Pisang matang bercahaya biru di bawah sinar UV",
-      "progress": 0.3
+      "status": "done",
+      "task": "Pisang Matang Bisa Menyala Biru? Ini Rahasia Sinar Ultraviolet",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:20:30+00:00",
-      "agent": "editor",
-      "msg": "Render selesai (11.0 MB)"
-    },
     {
       "t": "2026-12-14T13:20:33+00:00",
       "agent": "upload",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T15:45:22+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Pisang matang bercahaya biru di bawah sinar UV"
+    },
+    {
+      "t": "2026-12-16T15:45:57+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 16 adegan"
     }
   ],
   "posted_total": 0
