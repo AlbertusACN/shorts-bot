@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       contoh:
-        description: "Pakai cerita contoh tanpa API (uji tampilan saja)"
+        description: "Pakai cerita contoh (tanpa Claude; suara ElevenLabs bila kuncinya ada; tidak diunggah)"
         type: boolean
         default: false
       catatan:
@@ -139,7 +139,10 @@ jobs:
         id: tim
         run: |
           if [ "${{ inputs.uji }}" = "true" ]; then MODE="--dry-run"; elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then MODE="--pratinjau"; else MODE=""; fi
-          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run --sample --silent-audio"; export STATUS_LIVE_PUSH=0; fi
+          if [ "${{ inputs.contoh }}" = "true" ]; then
+            MODE="--dry-run --sample"; export STATUS_LIVE_PUSH=0
+            [ -z "$ELEVENLABS_API_KEY" ] && MODE="$MODE --silent-audio"   # tanpa kunci: narasi hening
+          fi
           python -m bot.main --tahap rencana3d $MODE --catatan "$CATATAN"
       - name: Simpan status
         if: always() && inputs.contoh != true
