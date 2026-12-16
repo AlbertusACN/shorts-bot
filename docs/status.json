@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-0753",
-  "updated_at": "2026-12-16T00:54:03+00:00",
+  "updated_at": "2026-12-16T00:54:32+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Bulu kok badminton dari satu sayap yang sama",
-      "progress": 0.3
+      "status": "done",
+      "task": "Kenapa Bulu Kok Badminton Harus dari Sayap yang Sama?",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-13T19:41:23+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-13T19:41:24+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T00:54:01+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Bulu kok badminton dari satu sayap yang sama"
+    },
+    {
+      "t": "2026-12-16T00:54:32+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 14 adegan"
     }
   ],
   "posted_total": 0
