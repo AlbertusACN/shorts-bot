@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T05:01:26+00:00",
+  "updated_at": "2026-12-16T05:01:27+00:00",
   "agents": [
     {
       "id": "riset",
@@ -28,17 +28,12 @@
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "done",
+      "task": "Mode uji: tidak diunggah",
+      "progress": 1.0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:28:55+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Meja, jendela, sepatu, bendera berasal dari bahasa Portugis"
-    },
     {
       "t": "2026-12-14T13:29:24+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T05:01:26+00:00",
       "agent": "editor",
       "msg": "Render selesai (39.2 MB)"
+    },
+    {
+      "t": "2026-12-16T05:01:27+00:00",
+      "agent": "upload",
+      "msg": "Dry run, video ada di /home/runner/work/shorts-bot/shorts-bot/work/2026-12-16-1131/short.mp4"
     }
   ],
   "posted_total": 0
