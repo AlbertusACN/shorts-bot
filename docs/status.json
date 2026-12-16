@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T04:31:23+00:00",
+  "updated_at": "2026-12-16T04:59:06+00:00",
   "agents": [
     {
       "id": "riset",
@@ -23,8 +23,8 @@
     {
       "id": "editor",
       "status": "working",
-      "task": "Merender 3D di 18 komputer sekaligus",
-      "progress": 0.05
+      "task": "Menggabungkan video, subtitle, efek suara & musik",
+      "progress": 0.6
     },
     {
       "id": "upload",
