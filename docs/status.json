@@ -1,39 +1,69 @@
 {
-  "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T05:01:29+00:00",
+  "run_id": "2026-12-16-0753",
+  "updated_at": "2026-12-16T01:02:53+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "done",
+      "task": "Topik: Bulu kok badminton dari satu sayap yang sama",
+      "progress": 1.0
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "done",
+      "task": "Kenapa Bulu Kok Badminton Harus dari Sayap yang Sama?",
+      "progress": 1.0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "done",
+      "task": "Narasi 82 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "done",
+      "task": "Video siap",
+      "progress": 1.0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "queued",
+      "task": "Menunggu persetujuan",
+      "progress": 0.0
     }
   ],
   "log": [
+    {
+      "t": "2026-12-14T13:11:15+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 15 adegan"
+    },
+    {
+      "t": "2026-12-14T13:13:28+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 93 detik"
+    },
+    {
+      "t": "2026-12-14T13:20:30+00:00",
+      "agent": "editor",
+      "msg": "Render selesai (11.0 MB)"
+    },
+    {
+      "t": "2026-12-14T13:20:33+00:00",
+      "agent": "upload",
+      "msg": "ERROR: Telegram sendVideo gagal: Bad Request: chat not found"
+    },
+    {
+      "t": "2026-12-14T13:28:23+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-14T13:28:55+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Meja, jendela, sepatu, bendera berasal dari bahasa Portugis"
+    },
     {
       "t": "2026-12-14T13:29:24+00:00",
       "agent": "naskah",
@@ -203,36 +233,6 @@
       "t": "2026-12-16T01:02:53+00:00",
       "agent": "upload",
       "msg": "Pratinjau dikirim, menunggu persetujuan"
-    },
-    {
-      "t": "2026-12-16T04:31:13+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
-    {
-      "t": "2026-12-16T04:31:15+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Empty backyard to compost system"
-    },
-    {
-      "t": "2026-12-16T04:31:18+00:00",
-      "agent": "naskah",
-      "msg": "Naskah siap, 11 adegan 3D"
-    },
-    {
-      "t": "2026-12-16T04:31:22+00:00",
-      "agent": "suara",
-      "msg": "Suara selesai, 84 detik, dibagi ke 18 komputer render"
-    },
-    {
-      "t": "2026-12-16T05:01:26+00:00",
-      "agent": "editor",
-      "msg": "Render selesai (39.2 MB)"
-    },
-    {
-      "t": "2026-12-16T05:01:27+00:00",
-      "agent": "upload",
-      "msg": "Dry run, video ada di /home/runner/work/shorts-bot/shorts-bot/work/2026-12-16-1131/short.mp4"
     }
   ],
   "posted_total": 0
