@@ -1,44 +1,39 @@
 {
-  "run_id": "2026-12-15-1900",
-  "updated_at": "2026-12-15T12:00:14+00:00",
+  "run_id": "2026-12-16-0753",
+  "updated_at": "2026-12-16T00:53:31+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "working",
+      "task": "Mencari fakta unik hari ini",
+      "progress": 0.2
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-12T20:21:11+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-12T20:21:12+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-14T22:06:11+00:00",
       "agent": "upload",
       "msg": "Pratinjau dikirim, menunggu persetujuan"
+    },
+    {
+      "t": "2026-12-16T00:53:31+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
     }
   ],
   "posted_total": 0
