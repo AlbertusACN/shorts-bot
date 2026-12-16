@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-0753",
-  "updated_at": "2026-12-16T01:02:47+00:00",
+  "updated_at": "2026-12-16T01:02:53+00:00",
   "agents": [
     {
       "id": "riset",
@@ -29,16 +29,11 @@
     {
       "id": "upload",
       "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "task": "Menunggu persetujuan",
+      "progress": 0.0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:10:45+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Pohon pisang bukan pohon"
-    },
     {
       "t": "2026-12-14T13:11:15+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T01:02:47+00:00",
       "agent": "editor",
       "msg": "Render selesai (10.3 MB)"
+    },
+    {
+      "t": "2026-12-16T01:02:53+00:00",
+      "agent": "upload",
+      "msg": "Pratinjau dikirim, menunggu persetujuan"
     }
   ],
   "posted_total": 0
