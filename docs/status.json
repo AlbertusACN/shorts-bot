@@ -1,36 +1,36 @@
 {
-  "run_id": "2026-12-16-0753",
-  "updated_at": "2026-12-16T01:02:53+00:00",
+  "run_id": "2026-12-16-1255",
+  "updated_at": "2026-12-16T05:55:50+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Bulu kok badminton dari satu sayap yang sama",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Kenapa Bulu Kok Badminton Harus dari Sayap yang Sama?",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 82 detik",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu persetujuan",
-      "progress": 0.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     }
   ],
   "log": [
