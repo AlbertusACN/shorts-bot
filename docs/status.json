@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-1131",
-  "updated_at": "2026-12-16T04:31:16+00:00",
+  "updated_at": "2026-12-16T04:31:18+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah & adegan 3D: Empty backyard to compost system",
-      "progress": 0.3
+      "status": "done",
+      "task": "I Turned an Empty Backyard Into a Fertilizer Machine",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:20:30+00:00",
-      "agent": "editor",
-      "msg": "Render selesai (11.0 MB)"
-    },
     {
       "t": "2026-12-14T13:20:33+00:00",
       "agent": "upload",
@@ -233,6 +228,11 @@
       "t": "2026-12-16T04:31:15+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Empty backyard to compost system"
+    },
+    {
+      "t": "2026-12-16T04:31:18+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 11 adegan 3D"
     }
   ],
   "posted_total": 0
