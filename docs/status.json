@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-16-0753",
-  "updated_at": "2026-12-16T00:54:32+00:00",
+  "updated_at": "2026-12-16T00:54:34+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "working",
+      "task": "Merekam suara narasi",
+      "progress": 0.05
     },
     {
       "id": "editor",
