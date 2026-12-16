@@ -139,7 +139,7 @@ jobs:
         id: tim
         run: |
           if [ "${{ inputs.uji }}" = "true" ]; then MODE="--dry-run"; elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then MODE="--pratinjau"; else MODE=""; fi
-          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run --sample --silent-audio"; fi
+          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run --sample --silent-audio"; export STATUS_LIVE_PUSH=0; fi
           python -m bot.main --tahap rencana3d $MODE --catatan "$CATATAN"
       - name: Simpan status
         if: always() && inputs.contoh != true
@@ -228,7 +228,7 @@ jobs:
         run: |
           git pull -q || true
           if [ "${{ inputs.uji }}" = "true" ]; then MODE="--dry-run"; elif [ "$WAJIB_PERSETUJUAN" = "true" ]; then MODE="--pratinjau"; else MODE=""; fi
-          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run"; fi
+          if [ "${{ inputs.contoh }}" = "true" ]; then MODE="--dry-run"; export STATUS_LIVE_PUSH=0; fi
           python -m bot.main --tahap rakit3d --run-id ${{ needs.rencana.outputs.run_id }} $MODE
       - name: Simpan riwayat & status
         if: always() && inputs.contoh != true
