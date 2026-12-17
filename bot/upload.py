@@ -41,8 +41,8 @@ def run(video: Path, judul: str, deskripsi: str, tags: list[str], on_progress=No
             "description": deskripsi[:4900],
             "tags": tags[:15],
             "categoryId": os.getenv("YT_CATEGORY", "27"),  # 27 = Education
-            "defaultLanguage": "id",
-            "defaultAudioLanguage": "id",
+            "defaultLanguage": os.getenv("YT_LANG", "en"),
+            "defaultAudioLanguage": os.getenv("YT_LANG", "en"),
         },
         "status": {
             "privacyStatus": os.getenv("YT_PRIVACY", "public"),

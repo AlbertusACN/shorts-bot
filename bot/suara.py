@@ -1,4 +1,4 @@
-"""Sora (suara): bacakan tiap adegan dengan suara Indonesia (Microsoft Edge TTS),
+"""Sora (suara): bacakan tiap adegan dengan suara bahasa Inggris (Microsoft Edge TTS),
 sekaligus mencatat waktu tiap kata supaya teks di video bisa menyala kata per kata."""
 from __future__ import annotations
 
@@ -10,8 +10,17 @@ from pathlib import Path
 
 import edge_tts
 
-VOICE = os.getenv("TTS_VOICE", "id-ID-ArdiNeural")  # alternatif: id-ID-GadisNeural
-RATE = os.getenv("TTS_RATE", "+5%")
+from . import pola
+
+VOICE = os.getenv("TTS_VOICE") or "en-US-AndrewNeural"  # alternatif: en-US-BrianNeural, en-US-AvaNeural, en-GB-RyanNeural
+RATE = os.getenv("TTS_RATE") or "+5%"
+PITCH = "+0Hz"
+
+
+def _setelan() -> tuple[str, str]:
+    """Kecepatan & nada suara. Pola harian dari sesi belajar (bila ada) menimpa bawaan."""
+    p = pola.pengaturan("suara")
+    return p.get("rate") or RATE, p.get("pitch") or PITCH
 JEDA = 0.22  # detik hening setelah tiap kalimat
 
 
@@ -63,7 +72,8 @@ def selaraskan(tokens: list[str], batas: list[tuple[str, float, float]], total: 
 
 
 async def _tts(text: str, path: Path) -> list[tuple[str, float, float]]:
-    com = edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary")
+    rate, pitch = _setelan()
+    com = edge_tts.Communicate(text, VOICE, rate=rate, pitch=pitch, boundary="WordBoundary")
     batas = []
     with open(path, "wb") as f:
         async for ch in com.stream():

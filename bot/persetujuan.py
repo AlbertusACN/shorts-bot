@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import pelajaran
+from . import pelajaran, pola
 from . import status as st
 from . import telegram
 
@@ -82,7 +82,8 @@ BANTUAN = (
     "/aturan &lt;teks&gt; – tambah aturan permanen (mis. /aturan jangan bahas topik horor)\n"
     "/aturan – lihat semua aturan\n"
     "/hapus &lt;nomor&gt; – hapus aturan\n"
-    "/pelajaran – lihat hasil belajar tim\n\n"
+    "/pelajaran – lihat hasil belajar tim\n"
+    "/pola – lihat hal baru yang dipelajari tim hari ini\n\n"
     "Saat ada video menunggu, pesan biasa dianggap catatan revisi untuk tombol Buat ulang."
 )
 
@@ -109,6 +110,18 @@ def _perintah(teks: str):
                 f"🧠 <b>Hasil belajar</b> ({p['video_dianalisis']} video, {p['diperbarui'][:10]})\n\n{esc(p['ringkasan'])}\n\n"
                 + "<b>Berhasil:</b>\n" + "\n".join(f"• {esc(x)}" for x in p["yang_berhasil"])
                 + "\n\n<b>Kurang:</b>\n" + "\n".join(f"• {esc(x)}" for x in p["yang_kurang"]))
+    elif cmd == "/pola":
+        d = pola.baca()
+        hari = pola.pola_hari_ini(d)
+        r = pola.ringkas(d)
+        telegram.kirim_pesan(
+            "📚 <b>Buku pola tim</b>\n\n"
+            + ("<b>Dipelajari hari ini:</b>\n" + "\n".join(
+                f"• {pola.AGENTS[p['agent']]}: {esc(p['nama'])}. {esc(p['instruksi'])}" for p in hari)
+               if hari else "Belum ada pola baru hari ini (sesi belajar jalan tiap 06:00 WIB).")
+            + "\n\n<b>Total per karyawan</b> (✅ terbukti / 🧪 dicoba / ❌ gagal):\n"
+            + "\n".join(f"• {n}: {r[a]['total']} pola (✅{r[a]['terbukti']} 🧪{r[a]['dicoba'] + r[a]['baru']} ❌{r[a]['gagal']})"
+                        for a, n in pola.AGENTS.items()))
     else:
         telegram.kirim_pesan(BANTUAN)
 
