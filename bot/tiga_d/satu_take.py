@@ -132,16 +132,17 @@ def satu_take(F, p):
         nm = fc.modifiers.new('NOISE'); nm.scale = 40; nm.strength = 0.012 * S; nm.phase = fc.array_index * 13; nm.offset = -off
     cam.data.dof.use_dof = True; cam.data.dof.focus_object = bidik
     cam.data.dof.aperture_fstop = 2.2 if shot in ('close', 'detail') else 3.5
-    # label di dekat bagian yang dibahas
+    # label menempel di layar bagian atas (ikut kamera, selalu terbaca dan tajam di jarak fokus)
     labels = [str(x) for x in (p.get('labels') or [])][:3]
     from .template import _beats
     bt = _beats(p, max(1, len(labels)), F, 0.3, 0.7)
-    up = Vector((0, 0, 1))
+    dz = max(0.8, (l1 - t1).length * 0.92)  # dekat bidang fokus supaya tajam
+    tinggi = dz * 2 * 18 / cam.data.lens  # tinggi bidang pandang pada jarak fokus
     for i, t in enumerate(labels):
-        h = S * 0.55 + 0.15 + (len(labels) - 1 - i) * S * 0.22
-        lb = g.teks3d(t, tuple(t1 + up * h), size=max(0.06, S * 0.16), cam=cam, name=f'lb{i}')
+        lb = g.teks3d(t, (0, tinggi * (0.3 - 0.09 * i), -dz), size=tinggi * 0.075, strength=2.0, name=f'lb{i}')
+        lb.rotation_euler = (0, 0, 0); lb.parent = cam
+        lb.visible_glossy = False; lb.visible_transmission = False
         g.muncul(lb, max(bt[i], tiba - 4))
-        s = tuple(lb.scale)
         lb.keyframe_insert('scale', frame=F - 10)
         lb.scale = (0.001,) * 3; lb.keyframe_insert('scale', frame=F - 2)
     return ank
