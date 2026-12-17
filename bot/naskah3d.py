@@ -36,6 +36,22 @@ SYSTEM_NASKAH = (
     "(e.g. '2 by 2 meters', '50 kilograms'). Never invent facts beyond the research."
 )
 
+ONE_TAKE_DOC = """
+world_json = JSON array of world items (max 6), all standing on one floor, about 2 to 4 units apart if separate:
+  [{"id": "fridge", "object": OBJECT, "pos": [x, y, 0], "scale": 1.8}]
+  Prefer ONE detailed preset as the whole world (e.g. fridge_system). To start outside and then see inside, add a
+  second item with the closed version at the SAME pos (e.g. {"id": "shell", "object": {"preset": "fridge"}}) and
+  reveal it in scene 2.
+one_take params (per scene): {"focus": "id" or "id.part", "shot": "wide|medium|close|detail",
+  "angle": degrees around the focus (-60..60; 180 = from behind), "labels": ["up to 2 short labels"],
+  "reveal": "id" (optional: that item fades to see-through in this scene and stays hidden after)}
+  Parts you can focus on: fridge: door, display, handle | fridge_system: compressor, condenser, evaporator,
+  filter, capillary, cold_pipe | compressor: terminal, pipes, label | compressor_inside: motor, piston,
+  terminal, pipes. Any item id alone = the whole item.
+  Vary shots like a cinematographer: wide establishing -> medium -> close/detail on what the sentence names ->
+  wide at the end. Change angle a little each scene so the camera always glides. focus_words = the label words.
+"""
+
 TEMPLATE_DOC = """
 SCENE TEMPLATES (pick one per scene; params_json is a JSON object string):
 - hero: one object turning slowly, optional exploded view. {"object": OBJECT, "labels": ["up to 4"], "explode": false}
@@ -95,6 +111,7 @@ SCHEMA = {
         "title": {"type": "string", "description": "YouTube title, max 70 chars, curiosity + honest"},
         "theme": {"type": "string", "enum": ["studio", "ocean"],
                   "description": "ocean only if the topic happens underwater"},
+        "world_json": {"type": "string", "description": "JSON array: the one 3D world for the one-take video"},
         "scenes": {
             "type": "array",
             "description": "9-13 scenes in order",
@@ -103,7 +120,7 @@ SCHEMA = {
                 "properties": {
                     "narration": {"type": "string", "description": "1-3 short sentences, max 32 words"},
                     "template": {"type": "string",
-                                 "enum": ["hero", "layers", "flow", "steps", "counter", "compare", "globe", "swarm", "diorama"]},
+                                 "enum": ["one_take", "hero", "layers", "flow", "steps", "counter", "compare", "globe", "swarm", "diorama"]},
                     "params_json": {"type": "string", "description": "JSON object with the template params"},
                     "focus_words": {"type": "array", "items": {"type": "string"},
                                     "description": "One word from THIS narration for each item that appears, in order, spoken at the moment it should appear (each label/layer/step/bar/arc; counter: when it stops; diorama: each 'add', then problem, number, effect)"},
@@ -117,7 +134,7 @@ SCHEMA = {
         "tags": {"type": "array", "items": {"type": "string"}},
         "hashtags": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["title", "theme", "scenes", "description", "tags", "hashtags"],
+    "required": ["title", "theme", "world_json", "scenes", "description", "tags", "hashtags"],
     "additionalProperties": False,
 }
 
@@ -160,14 +177,21 @@ Write a 70-90 second Short (190-240 words of narration total) that explains how 
 3. Add 2-3 'wow' facts with numbers (speed, size, distance, count).
 4. Close with one memorable summary line, then a short invitation to follow for the next "how it works".
 
-Direct it visually: pick the template that SHOWS each sentence best. Keep one consistent look and color palette
-for the whole video; reuse the same main object across scenes (same OBJECT recipe and colors) so it feels like
-one world. 9-13 scenes.
+Direct it as ONE TAKE (the channel owner wants a single continuous shot, no cuts): build ONE 3D world in
+world_json and use template "one_take" for EVERY scene. The camera flies without cutting from part to part,
+like a drone/FPV 'oner': outside -> through the shell (x-ray reveal) -> each component in the order the
+explanation follows (ideally following the flow, e.g. along the pipes) -> pull back wide at the end.
+{ONE_TAKE_DOC}
 {TEMPLATE_DOC}"""
     prompt += pelajaran.untuk_prompt("naskah")
     if catatan:
         prompt += f"\n\nNote from the channel owner for this video (must follow; may be in Indonesian): {catatan}"
     data = llm.ask_json(SYSTEM_NASKAH, prompt, SCHEMA, effort="high")
+    try:
+        w = json.loads(data.pop("world_json", "") or "[]")
+        data["world"] = [x for x in w if isinstance(x, dict)][:6] if isinstance(w, list) else []
+    except json.JSONDecodeError:
+        data["world"] = []
     for sc in data["scenes"]:
         try:
             sc["params"] = json.loads(sc.pop("params_json") or "{}")

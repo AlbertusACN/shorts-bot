@@ -4,11 +4,11 @@
   "scenes": [
     {
       "narration": "Your fridge never makes cold. It does something much stranger.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "fridge"
-        },
+        "focus": "shell",
+        "shot": "wide",
+        "angle": 25,
         "labels": [
           "Not cold"
         ]
@@ -20,33 +20,31 @@
     },
     {
       "narration": "It moves heat. From the inside of the box, to the back, and out into your kitchen.",
-      "template": "flow",
+      "template": "one_take",
       "params": {
-        "path": "straight",
-        "color": "#ff7a59",
-        "label_start": "Inside",
-        "label_end": "Kitchen",
-        "from_object": {
-          "preset": "fridge"
-        }
+        "focus": "fridge",
+        "shot": "wide",
+        "angle": -20,
+        "reveal": "shell",
+        "labels": [
+          "Heat out"
+        ]
       },
       "focus_words": [
-        "inside",
-        "kitchen"
+        "heat"
       ],
       "sfx": "auto"
     },
     {
       "narration": "The secret is a liquid called refrigerant, running through a closed loop of pipes.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "fridge_system"
-        },
+        "focus": "fridge.cold_pipe",
+        "shot": "close",
+        "angle": 10,
         "labels": [
-          "Refrigerant loop"
-        ],
-        "spin_deg": 40
+          "Refrigerant"
+        ]
       },
       "focus_words": [
         "refrigerant"
@@ -55,11 +53,11 @@
     },
     {
       "narration": "Step one. Inside the fridge, the liquid boils at minus twenty degrees and soaks up heat.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "evaporator"
-        },
+        "focus": "fridge.evaporator",
+        "shot": "close",
+        "angle": 0,
         "labels": [
           "Evaporator",
           "-20°C"
@@ -67,17 +65,17 @@
       },
       "focus_words": [
         "boils",
-        "heat"
+        "minus"
       ],
       "sfx": "auto"
     },
     {
       "narration": "Step two. A compressor squeezes the gas. Squeezed gas gets hot.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "compressor_inside"
-        },
+        "focus": "fridge.compressor",
+        "shot": "close",
+        "angle": 0,
         "labels": [
           "Compressor"
         ]
@@ -89,66 +87,60 @@
     },
     {
       "narration": "Step three. The hot gas dumps its heat through the coils at the back. That is why it feels warm.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "condenser"
-        },
+        "focus": "fridge.condenser",
+        "shot": "medium",
+        "angle": 0,
         "labels": [
-          "Condenser coils"
+          "Condenser"
         ]
       },
       "focus_words": [
-        "gas",
-        "coils",
-        "warm"
+        "coils"
       ],
       "sfx": "auto"
     },
     {
       "narration": "Then it cools back into a liquid, and the loop starts again, all day long.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "fridge_system"
-        },
-        "spin_deg": -40
+        "focus": "fridge.capillary",
+        "shot": "close",
+        "angle": 0,
+        "labels": [
+          "Capillary tube"
+        ]
       },
-      "focus_words": [],
+      "focus_words": [
+        "liquid"
+      ],
       "sfx": "auto"
     },
     {
       "narration": "A fridge moves about three times more heat than the electricity it uses.",
-      "template": "compare",
+      "template": "one_take",
       "params": {
-        "items": [
-          {
-            "label": "Electricity",
-            "value": 1,
-            "value_text": "1x",
-            "color": "#ffb347"
-          },
-          {
-            "label": "Heat moved",
-            "value": 3,
-            "value_text": "3x",
-            "color": "#4fc3ff"
-          }
+        "focus": "fridge",
+        "shot": "medium",
+        "angle": -35,
+        "labels": [
+          "3x heat moved"
         ]
       },
       "focus_words": [
-        "electricity",
         "three"
       ],
       "sfx": "auto"
     },
     {
       "narration": "So next time you open it, remember. You are not letting cold out. You are letting heat in. Follow for more.",
-      "template": "hero",
+      "template": "one_take",
       "params": {
-        "object": {
-          "preset": "fridge"
-        }
+        "focus": "fridge",
+        "shot": "wide",
+        "angle": 30,
+        "labels": []
       },
       "focus_words": [],
       "sfx": "calm"
@@ -165,5 +157,29 @@
     "#Shorts"
   ],
   "judul": "Your Fridge Doesn't Make Cold. Here's What It Really Does",
-  "deskripsi": "A fridge moves heat instead of making cold. 3D explainer."
+  "deskripsi": "A fridge moves heat instead of making cold. 3D explainer.",
+  "world": [
+    {
+      "id": "fridge",
+      "object": {
+        "preset": "fridge_system"
+      },
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shell",
+      "object": {
+        "preset": "fridge"
+      },
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
 }

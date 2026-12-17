@@ -4,7 +4,7 @@ Resep: {"preset": "battery"} atau {"parts": [{"shape": "sphere", "pos": [0,0,0],
 "rot": [0,0,0], "color": "#33ccff", "material": "matte|metal|glass|glow"}]}
 Koordinat dalam kotak kira-kira -1.5..1.5 (z ke atas, kamera melihat dari -y).
 """
-import bpy, math
+import bpy, math, json
 from mathutils import Vector
 from . import gaya, model
 
@@ -156,8 +156,9 @@ def _vec(v, n=3, d=0.0):
     return v + [d] * (n - len(v))
 
 
-def build(resep, nama='benda', root_loc=(0, 0, 0), max_size=3.0):
-    """Kembalikan (root_empty, [objek bagian]). Benda diskalakan supaya muat dalam max_size."""
+def build(resep, nama='benda', root_loc=(0, 0, 0), max_size=3.0, skala=None):
+    """Kembalikan (root_empty, [objek bagian]). Benda diskalakan supaya muat dalam max_size
+    (atau dikali skala tetap dari titik asal model, dipakai dunia one take). root['ankor'] = titik penting."""
     resep = resep or {}
     parts = resep.get('parts') if isinstance(resep, dict) else None
     preset = (resep.get('preset') or '').strip().lower() if isinstance(resep, dict) else ''
@@ -194,6 +195,13 @@ def build(resep, nama='benda', root_loc=(0, 0, 0), max_size=3.0):
         size = max((hi - lo).length / 1.25, 0.1)
         k = max_size / size
         c = (lo + hi) / 2
+        if skala:
+            k, c = float(skala), Vector((0, 0, 0))
+        ank = {'_semua': [list((lo + hi) / 2), max((hi - lo).x, (hi - lo).y, (hi - lo).z), 0]}
+        if detail:
+            ank.update({n: [list(Vector(a[0])), a[1], a[2]] for n, a in model.ANKOR.items()})
+        root['ankor'] = json.dumps({n: [list((Vector(a[0]) - c) * k + Vector(root_loc)), a[1] * k, a[2]]
+                                    for n, a in ank.items()})
         for o in objs:
             o.location = (o.location - c) * k
             o.scale = o.scale * k

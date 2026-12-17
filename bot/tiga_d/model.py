@@ -106,6 +106,7 @@ def bahan_alir(nama, dasar_hex, nyala_hex, cepat=1.0, rapat=10.0):
 
 # ------------------------------------------------------------------ bentuk dasar
 _semua = []
+ANKOR = {}  # nama: ((x, y, z), ukuran, arah_kamera_derajat) titik yang bisa dituju kamera
 
 
 def _daftar(o, m=None):
@@ -291,8 +292,11 @@ def kompresor(dalam=False):
     hitam_t = bahan('stiker', '#202020')
     tulisan('R600a', (0.06, -0.1625, z0 + 0.235), 0.022, hitam_t, rot=(76, 0, 0))
     tulisan('220-240V ~ 50Hz', (0.06, -0.1615, z0 + 0.212), 0.011, hitam_t, rot=(76, 0, 0))
+    ANKOR.update({'terminal': ((-0.07, -0.17, z0 + 0.12), 0.18, -20), 'pipes': ((0.26, 0.0, z0 + 0.2), 0.22, 50),
+                  'label': ((0.06, -0.16, z0 + 0.22), 0.16, 0)})
     if dalam:
         _isi_kompresor(z0)
+        ANKOR.update({'motor': ((0, 0, z0 + 0.1), 0.24, 10), 'piston': ((0.1, 0, z0 + 0.2), 0.16, 25)})
     return st
 
 
@@ -429,6 +433,8 @@ def kulkas():
     for sx in (-1, 1):
         for sy in (-1, 1):
             cyl(0.02, 0.02, (sx * (W / 2 - 0.05), sy * (D / 2 - 0.06), 0.01), karet, v=24)
+    ANKOR.update({'door': ((0, -D / 2, H * 0.55), 1.2, 0), 'display': ((0.12, yd - 0.03, zp), 0.3, 0),
+                  'handle': ((-W / 2 + 0.065, yd - 0.07, zp), 0.45, -30)})
 
 
 # ------------------------------------------------------------------ model: sistem pendingin lengkap (kulkas tembus pandang)
@@ -476,6 +482,13 @@ def sistem_kulkas():
     # keluar evaporator (dingin) -> kembali ke kompresor (hisap)
     pipa([(0.3, yb - 0.08, H * 0.86 + 0.1), (0.31, yb - 0.04, H * 0.86 + 0.1), (0.31, yb - 0.04, 0.4),
           (0.22, yb - 0.04, 0.3), (0.0, yb - 0.11, 0.3), (0.0, yb - 0.11, 0.2)], 0.011, dingin, tekuk=0.06, nama='a_hisap')
+    ANKOR.clear()
+    ANKOR.update({'compressor': ((-0.08, D / 2 - 0.12, 0.13), 0.34, 30),
+                  'condenser': ((0, D / 2 + 0.05, H * 0.5), 1.25, 180),
+                  'evaporator': ((0, D / 2 - 0.08, H * 0.86), 0.6, 0),
+                  'filter': ((-0.29, yb - 0.02, 0.62), 0.32, -40),
+                  'capillary': ((-0.29, yb - 0.04, 1.0), 0.5, -40),
+                  'cold_pipe': ((0.31, yb - 0.04, 0.9), 0.6, 35)})
     # evaporator sendiri berwarna dingin berdenyut
     for o in _semua:
         if o.name.startswith('evap'):
@@ -501,6 +514,6 @@ def bangun(nama):
     fn = MODEL.get((nama or '').strip().lower())
     if not fn:
         return None
-    _semua.clear()
+    _semua.clear(); ANKOR.clear()
     fn()
     return list(_semua)

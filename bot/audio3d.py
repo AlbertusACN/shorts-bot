@@ -198,7 +198,7 @@ def _efek_adegan(sfx, a, sedih):
         for k in range(int((end - 0.3) * 14)):
             sfx.add(tick(), t0 + 0.3 + k / 14, 0.25)
         sfx.add(boom(), t0 + end, 0.45); sfx.add(bell(1568, 1.6), t0 + end, 0.25)
-    elif tpl in ('layers', 'steps', 'compare', 'globe', 'hero'):
+    elif tpl in ('layers', 'steps', 'compare', 'globe', 'hero', 'one_take'):
         for k, b in enumerate(beats):
             sfx.add(bell([1046.5, 1174.7, 1318.5, 1568, 1760, 2093][k % 6], 1.0), t0 + b, 0.2, pan=-0.5 + k * 0.25)
             sfx.add(pop(), t0 + b, 0.25)

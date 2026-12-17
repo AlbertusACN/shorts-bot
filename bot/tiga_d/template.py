@@ -685,3 +685,6 @@ def diorama(F, p):
 
 
 TEMPLATES['diorama'] = diorama
+
+from .satu_take import satu_take  # noqa: E402
+TEMPLATES['one_take'] = satu_take

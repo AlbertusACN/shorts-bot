@@ -56,7 +56,7 @@ def jumlah_ketukan(tpl: str, p: dict) -> int:
         return len(p.get('items') or [])
     if tpl == 'globe':
         return len(p.get('connections') or []) or max(0, len(p.get('points') or []) - 1)
-    if tpl == 'hero':
+    if tpl in ('hero', 'one_take'):
         return len(p.get('labels') or []) or 1
     return 1
 
@@ -66,13 +66,21 @@ def buat(naskah: dict, suara: list[dict]) -> dict:
     tema = 'laut' if naskah.get('theme') == 'ocean' else 'studio'
     cam = 35
     scenes = naskah['scenes']
+    world = naskah.get('world') if isinstance(naskah.get('world'), list) and naskah.get('world') else None
+    f_awal, prev, hidden = 0, None, []
     for i, (sc, sv) in enumerate(zip(scenes, suara)):
         dur = sv['dur'] + (EKOR if i == len(scenes) - 1 else JEDA)
         if i == 0:
             dur += 0.25  # sedikit napas sebelum suara mulai
         frames = max(int(math.ceil(dur * FPS)), FPS)
-        tpl = sc.get('template') or 'hero'
+        tpl = 'one_take' if world else (sc.get('template') or 'hero')
         p = dict(sc.get('params') or {})
+        if world:  # one take: satu dunia, kamera menyambung dari adegan sebelumnya
+            p.update({'_world': world, '_prev': prev, '_f_awal': f_awal, '_hidden': list(hidden)})
+            prev = {k: p.get(k) for k in ('focus', 'shot', 'angle')}
+            if p.get('reveal'):
+                hidden.append(p['reveal'])
+            f_awal += frames
         lead = 0.25 if i == 0 else 0.0
         words = [[w, a + lead, b + lead] for w, a, b in sv['words']]
         n = jumlah_ketukan(tpl, p)
@@ -105,6 +113,9 @@ def buat(naskah: dict, suara: list[dict]) -> dict:
         if a['template'] == 'diorama' and a['params'].get('show_final'):
             a['_dunia'] = [d for d in dunia]
             a['params']['add'] = []
+    for a in adegan:
+        if a['template'] == 'one_take':
+            a['params']['_total'] = f_awal
     rencana = {'fps': FPS, 'tema': tema, 'samples': 8, 'resolusi_persen': 80, 'total': round(t, 3), 'adegan': adegan}
     rencana['potongan'] = potong(adegan)
     return rencana
