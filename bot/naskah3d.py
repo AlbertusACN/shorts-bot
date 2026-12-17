@@ -75,6 +75,11 @@ Plan positions so things do not overlap; keep the middle readable. A problem sce
 problem; the next scene adds the fix (problem effects disappear automatically).
 
 OBJECT = {"preset": "battery|lightbulb|chip|gear|water_drop|atom|house|phone|tree|rocket|cell|coin|magnet|globe"}
+  DETAILED real-looking models (bolts, welds, copper pipes, fins, cables) - ALWAYS use these when the topic
+  involves them, ideally in a "hero" scene so the detail is seen up close:
+  {"preset": "fridge|fridge_system|compressor|compressor_inside|condenser|evaporator|capillary_tube|fan"}
+  (fridge_system = see-through fridge with the whole cooling loop and glowing flow in the pipes;
+  compressor_inside = see-through shell showing motor, piston and springs)
   or build it from simple parts (preferred for specific things like a compost bin, a pit, a solar panel):
   {"parts": [{"shape": "sphere|cube|rounded_box|cylinder|cone|torus|capsule|pyramid", "pos": [x, y, z],
   "size": [sx, sy, sz], "rot": [deg_x, deg_y, deg_z], "color": "#rrggbb",

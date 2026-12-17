@@ -6,7 +6,7 @@ Koordinat dalam kotak kira-kira -1.5..1.5 (z ke atas, kamera melihat dari -y).
 """
 import bpy, math
 from mathutils import Vector
-from . import gaya
+from . import gaya, model
 
 BENTUK = ('sphere', 'cube', 'rounded_box', 'cylinder', 'cone', 'torus', 'capsule', 'pyramid')
 BAHAN = ('matte', 'metal', 'glass', 'glow', 'plastic', 'wood', 'soil', 'water', 'hole', 'leaf')
@@ -165,6 +165,11 @@ def build(resep, nama='benda', root_loc=(0, 0, 0), max_size=3.0):
         parts = PRESET.get(preset) or PRESET['chip'] if preset not in ('globe',) else []
     root = bpy.data.objects.new(nama, None); bpy.context.collection.objects.link(root)
     objs = []
+    detail = model.bangun(preset) if not resep.get('parts') else None
+    if detail:  # model berdetail buatan tangan (kompresor, kulkas, ...)
+        for o in detail:
+            o.parent = root
+        objs, parts = detail, []
     if preset == 'globe' and not resep.get('parts'):
         g = globe_obj(1.4); g.parent = root; objs.append(g)
     for i, p in enumerate(parts[:24]):

@@ -59,7 +59,12 @@ def hero(F, p):
     for i, t in enumerate(labels):  # label bertumpuk di atas benda (selalu masuk bingkai)
         lb = g.teks3d(t, (0, -0.3, top + 0.55 + 0.55 * (len(labels) - 1 - i)), size=0.34, cam=cam, name=f'lb{i}')
         g.muncul(lb, bt[i])
-    g.sinema(cam, F, (0, 0, 0.1), 3.0, p.get('_shot', 'push'), p.get('_ang', 30))
+    xs = [(o.matrix_world @ Vector(c)).x for o in objs for c in o.bound_box] or [0]
+    ys = [(o.matrix_world @ Vector(c)).y for o in objs for c in o.bound_box] or [0]
+    hz, lw = max(zs) - min(zs), max(max(xs) - min(xs), max(ys) - min(ys))
+    jarak = max(hz / 0.62, lw / 0.58, 3.2) + 0.5  # benda mengisi bingkai (detail terlihat)
+    tz = (max(zs) + min(zs)) / 2 + (0.25 if labels else 0)
+    g.sinema(cam, F, (0, 0, tz), max(hz, 1.0), p.get('_shot', 'push'), p.get('_ang', 30), jarak=jarak)
 
 
 # ------------------------------------------------------------------ 2. globe: bumi + titik + busur koneksi

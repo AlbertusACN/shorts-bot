@@ -462,10 +462,10 @@ def handheld(cam, kuat=0.006):
 SHOTS = ('orbit_low', 'push', 'crane', 'arc_high')
 
 
-def sinema(cam, F, target, size=3.0, shot='push', ang=30, lens=35):
+def sinema(cam, F, target, size=3.0, shot='push', ang=30, lens=35, jarak=None):
     """Gerak kamera sinematik di sekitar target. size = perkiraan tinggi benda (untuk jarak)."""
     tx, ty, tz = target
-    d = 2.3 * size + 1.5
+    d = jarak or (2.3 * size + 1.5)
     a0 = math.radians(ang)
     def p(r, h, a):
         return (tx + r * math.sin(a), ty - r * math.cos(a), tz + h)
