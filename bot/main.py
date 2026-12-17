@@ -105,7 +105,7 @@ def unggah_disetujui(history: dict, posted_total: int) -> int:
         vid = upload.run(video, pending["judul"], pending["deskripsi"], pending["tags"],
                          on_progress=lambda p: s.set("upload", "working", "Mengunggah ke YouTube", p))
         jadwal = upload.jadwal_tayang()
-        info = f"tayang {os.getenv('YT_PUBLISH_TIME', '19:00')} WIB" if jadwal else "langsung tayang"
+        info = f"tayang {upload.label_tayang()}" if jadwal else "langsung tayang"
         s.set("upload", "done", f"Terunggah: youtu.be/{vid}", 1, f"Terunggah youtu.be/{vid} ({info})")
         s.set_latest(pending["judul"], 0, posted_total=posted_total + 1)
         history["posted"].append({k: pending.get(k) for k in ("tanggal", "topik", "judul", "sumber", "kategori", "pola")} | {"video_id": vid})

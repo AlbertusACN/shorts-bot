@@ -44,7 +44,8 @@ jobs:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME || '19:00' }}
+      YT_PUBLISH_TIME: ${{ vars.YT_PUBLISH_TIME }}
+      YT_PUBLISH_TIME_AS: ${{ vars.YT_PUBLISH_TIME_AS || '13:00' }}
       TTS_VOICE: ${{ vars.TTS_VOICE || 'en-US-AndrewNeural' }}
       WAJIB_PERSETUJUAN: ${{ vars.WAJIB_PERSETUJUAN || 'true' }}
       STATUS_LIVE_PUSH: "1"

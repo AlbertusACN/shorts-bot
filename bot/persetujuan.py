@@ -46,13 +46,13 @@ def minta(pending: dict, video: Path):
     if not telegram.aktif():
         print("[persetujuan] TELEGRAM_* belum diatur, pratinjau tidak dikirim.")
         return
-    jam = os.getenv("YT_PUBLISH_TIME", "19:00")
+    from .upload import label_tayang
     caption = (
         f"🎬 <b>Video hari ini siap ditinjau</b>\n\n"
         f"<b>Judul:</b> {esc(pending['judul'])}\n"
         f"<b>Topik:</b> {esc(pending['topik'])}\n"
         f"<b>Sumber:</b> {esc(', '.join(pending.get('sumber', [])[:2])) or '-'}\n\n"
-        f"Setujui sebelum jam {jam} WIB supaya tayang tepat waktu.\n"
+        f"Kalau disetujui, tayang {label_tayang()}, jam ramai penonton di Amerika. Batas setuju jam 23:00 WIB.\n"
         f"Mau ada yang diubah? Ketik catatanmu di chat ini dulu, lalu tekan Buat ulang."
     )
     if pending.get("percobaan", 1) > 1:
@@ -190,8 +190,8 @@ def cek() -> str:
             _status_upload("Tidak disetujui hari ini", "idle", "Video kedaluwarsa tanpa persetujuan")
         elif sekarang.hour >= JAM_PENGINGAT and not pending.get("diingatkan"):
             pending["diingatkan"] = True
-            telegram.kirim_pesan(f"⏰ Pengingat: video <b>{esc(pending['judul'])}</b> belum disetujui. Tayang jam "
-                                 f"{os.getenv('YT_PUBLISH_TIME', '19:00')} WIB kalau disetujui sekarang.",
+            telegram.kirim_pesan(f"⏰ Pengingat: video <b>{esc(pending['judul'])}</b> belum disetujui. Tayang "
+                                 f"{label_tayang()} kalau disetujui sekarang.",
                                  tombol(rid))
     if pending:
         simpan(pending)

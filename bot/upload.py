@@ -65,19 +65,52 @@ def run(video: Path, judul: str, deskripsi: str, tags: list[str], on_progress=No
     return resp["id"]
 
 
-def jadwal_tayang() -> str | None:
-    """YT_PUBLISH_TIME='19:00' (WIB) -> waktu tayang hari ini dalam ISO UTC.
-    None bila tidak diatur atau jamnya sudah lewat (video langsung tayang)."""
-    jam = os.getenv("YT_PUBLISH_TIME", "").strip()
-    if not jam:
+WIB = timezone(timedelta(hours=7))
+# Jam tayang bawaan: 13:00 waktu New York (siang di pantai timur AS, pagi 10:00 di pantai barat),
+# yaitu 01:00 WIB saat musim dingin AS dan 00:00 WIB saat musim panas AS (otomatis ikut DST).
+JAM_AS = os.getenv("YT_PUBLISH_TIME_AS") or "13:00"
+ZONA_AS = "America/New_York"
+
+
+def _zona_as():
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo(ZONA_AS)
+    except Exception:  # noqa: BLE001  tanpa data zona waktu: anggap EST
+        return timezone(timedelta(hours=-5))
+
+
+def waktu_tayang() -> datetime | None:
+    """Waktu tayang berikutnya (datetime ber-zona), atau None kalau tinggal <5 menit (langsung tayang).
+
+    YT_PUBLISH_TIME='19:00' -> jam WIB (cara lama). Kalau kosong, pakai YT_PUBLISH_TIME_AS (jam New York,
+    bawaan 13:00). Kalau jam itu sudah lewat hari ini, video dijadwalkan besok di jam yang sama."""
+    jam_wib = os.getenv("YT_PUBLISH_TIME", "").strip()
+    zona, jam = (WIB, jam_wib) if jam_wib else (_zona_as(), JAM_AS.strip())
+    if not jam or jam.lower() in ("0", "off", "langsung"):
         return None
-    wib = timezone(timedelta(hours=7))
     h, m = (int(x) for x in jam.split(":"))
-    now = datetime.now(wib)
+    now = datetime.now(zona)
     target = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if target <= now:
+        target = (target + timedelta(days=1)).replace(hour=h, minute=m)
     if target - now < timedelta(minutes=5):
         return None
-    return target.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    return target
+
+
+def jadwal_tayang() -> str | None:
+    """Waktu tayang dalam ISO UTC untuk YouTube (publishAt)."""
+    t = waktu_tayang()
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z") if t else None
+
+
+def label_tayang() -> str:
+    """Mis. '01:00 WIB (13:00 New York)'. Dipakai di pesan Telegram."""
+    t = waktu_tayang()
+    if not t:
+        return "langsung"
+    return f"{t.astimezone(WIB):%H:%M} WIB ({t.astimezone(_zona_as()):%H:%M} New York)"
 
 
 def views(video_ids: list[str]) -> dict[str, int]:

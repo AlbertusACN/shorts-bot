@@ -2,12 +2,12 @@
 
 Video dibuat dalam **bahasa Inggris** (naskah, suara, judul, deskripsi) supaya penontonnya global. Pesan Telegram dan laporan tetap bahasa Indonesia.
 
-Setiap hari pukul **12:00 WIB** GitHub Actions menjalankan 5 "karyawan AI". Video dikirim ke **Telegram** kamu dengan tombol **✅ Setujui / 🔁 Buat ulang / ⏭ Lewati**. Hanya video yang kamu setujui yang diunggah, dan tayang tepat **19:00 WIB**.
+Setiap hari pukul **12:00 WIB** GitHub Actions menjalankan 5 "karyawan AI". Video dikirim ke **Telegram** kamu dengan tombol **✅ Setujui / 🔁 Buat ulang / ⏭ Lewati**. Hanya video yang kamu setujui yang diunggah, dan tayang di jam ramai penonton Amerika: **13:00 New York = 01:00 WIB** (00:00 WIB saat musim panas AS, otomatis ikut pergantian jam).
 
 ## Alur persetujuan
 1. 12:00 WIB: Rara, Nara, Sora, dan Edo membuat video. Pratinjaunya dikirim ke Telegram.
 2. Tonton di HP, lalu:
-   - **✅ Setujui**: dalam ±10 menit Uli mengunggah, dan video tayang 19:00 WIB (kalau disetujui lewat jam 19:00, langsung tayang).
+   - **✅ Setujui**: dalam ±10 menit Uli mengunggah, dan video dijadwalkan tayang 13:00 New York berikutnya (01:00 WIB dini hari).
    - **🔁 Buat ulang**: tim membuat versi baru (topik berbeda). Mau arahan khusus? Ketik catatan di chat bot dulu (mis. "topiknya soal makanan" atau "pilihan kuisnya kurang menantang"), lalu tekan Buat ulang. Maksimal 3 versi per hari.
    - **⏭ Lewati**: hari itu tidak posting.
 3. 18:00 WIB ada pengingat kalau belum dijawab. Lewat 23:00 tanpa persetujuan, video hari itu batal.
@@ -20,7 +20,7 @@ Tidak ada video yang terunggah tanpa persetujuanmu. Kalau suatu saat mau otomati
 | Nara (naskah) | `bot/naskah.py` | Menulis naskah 65–85 detik (minimal 1 menit) yang dipecah jadi 12–16 adegan. Tiap adegan punya narasi + deskripsi gambar yang memperlihatkan isi narasinya. Juga judul, deskripsi, tag, hashtag. |
 | Sora (suara) | `bot/suara.py` | Membacakan naskah dengan suara bahasa Inggris (`en-US-AndrewNeural`, Microsoft Edge TTS, gratis). Kecepatan dan nada suara bisa berubah sesuai pola yang dipelajari. |
 | Edo (editor) | `bot/editor.py`, `bot/gambar.py` | Membuat 1 ilustrasi AI per adegan, menganimasikannya (zoom/geser pelan), menyambung dengan transisi halus, menambah teks narasi yang menyala kata per kata, progress bar, efek suara, musik latar opsional (`assets/music.mp3`). |
-| Uli (upload) | `bot/upload.py` | Mengunggah lewat YouTube Data API v3, dijadwalkan tayang 19:00 WIB. |
+| Uli (upload) | `bot/upload.py` | Mengunggah lewat YouTube Data API v3, dijadwalkan tayang 13:00 waktu New York (01:00 WIB). |
 
 Setiap langkah menulis `docs/status.json`, yang dibaca dashboard 3D di `docs/index.html` (GitHub Pages).
 
@@ -104,7 +104,7 @@ Adegan yang gagal otomatis kembali ke gambar diam. Matikan lagi dengan menghapus
 
 ## Mengubah pengaturan
 Di **Settings → Secrets and variables → Actions → Variables**:
-- `YT_PUBLISH_TIME` – jam tayang WIB (default `19:00`). Video dibuat jam 12:00 WIB (`cron` di `.github/workflows/buat-video.yml`, pakai UTC = WIB − 7).
+- `YT_PUBLISH_TIME_AS` – jam tayang waktu New York (default `13:00`, siang di pantai timur AS dan 10:00 di pantai barat). Isi `YT_PUBLISH_TIME` (jam WIB, mis. `19:00`) hanya kalau mau kembali pakai jam WIB tetap; kalau terisi, nilai ini yang dipakai. Video dibuat jam 12:00 WIB (`cron` di `.github/workflows/buat-video.yml`, pakai UTC = WIB − 7).
 - `TTS_VOICE` – bawaan `en-US-AndrewNeural` (pria). Alternatif: `en-US-BrianNeural`, `en-US-AvaNeural` (wanita), `en-GB-RyanNeural` (Inggris British). **Kalau dulu kamu sempat mengisi Variable ini dengan suara Indonesia, hapus atau ganti.**
 - `YT_LANG` – bahasa video di metadata YouTube (bawaan `en`).
 
