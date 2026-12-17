@@ -116,7 +116,7 @@ def buat(naskah: dict, suara: list[dict]) -> dict:
     for a in adegan:
         if a['template'] == 'one_take':
             a['params']['_total'] = f_awal
-    rencana = {'fps': FPS, 'tema': tema, 'samples': 8, 'resolusi_persen': 80, 'total': round(t, 3), 'adegan': adegan}
+    rencana = {'fps': FPS, 'tema': tema, 'samples': 8, 'resolusi_persen': 150, 'fps_keluar': 60, 'total': round(t, 3), 'adegan': adegan}
     rencana['potongan'] = potong(adegan)
     return rencana
 

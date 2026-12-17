@@ -164,8 +164,13 @@ def tahap_rencana_3d(args, history: dict, posted_total: int) -> int:
         s.set("naskah", "done", naskah["judul"], 1, f"Naskah siap, {len(naskah['scenes'])} adegan 3D")
         current = "suara"
         s.set("suara", "working", "Merekam narasi ElevenLabs", 0.05)
-        suara = suara_el.run([sc["narration"] for sc in naskah["scenes"]], workdir, hening=args.silent_audio,
-                             on_progress=lambda p: s.set("suara", "working", "Merekam narasi ElevenLabs", p))
+        mp3 = ROOT / "data" / "contoh3d" / "narasi.mp3"
+        if args.sample and mp3.exists():  # narasi buatan pemilik channel untuk video contoh
+            from . import narasi_mp3
+            suara = narasi_mp3.run(mp3, [sc["narration"] for sc in naskah["scenes"]], workdir)
+        else:
+            suara = suara_el.run([sc["narration"] for sc in naskah["scenes"]], workdir, hening=args.silent_audio,
+                                 on_progress=lambda p: s.set("suara", "working", "Merekam narasi ElevenLabs", p))
         rencana = rencana3d.buat(naskah, suara)
         rencana3d.simpan(rencana, workdir / "rencana.json")
         s.set("suara", "done", f"Narasi {rencana['total']:.0f} detik", 1,

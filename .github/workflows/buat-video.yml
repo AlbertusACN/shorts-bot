@@ -160,7 +160,7 @@ jobs:
   render:
     needs: rencana
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -195,7 +195,7 @@ jobs:
     needs: [rencana, render]
     if: always() && needs.rencana.result == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

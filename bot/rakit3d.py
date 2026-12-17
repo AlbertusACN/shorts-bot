@@ -72,38 +72,70 @@ def run(rencana: dict, frames_dir: Path, workdir: Path, out: Path, on_progress=N
     audio3d.buat(rencana, str(wav))
     caps = subtitle(rencana)
     total_frames = sum(a["frames"] for a in rencana["adegan"])
+    fps_out = int(rencana.get("fps_keluar") or fps)
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(fps), "-i", "-", "-i", str(wav), "-map", "0:v", "-map", "1:a",
-                            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                            "-r", str(fps_out), "-i", "-", "-i", str(wav), "-map", "0:v", "-map", "1:a",
+                            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                             "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
                             "-shortest", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
-    i, last, hilang = 0, None, 0
-    for idx, a in enumerate(rencana["adegan"]):
-        for f in range(a["frames"]):
-            p = frames_dir / f"a{idx:02d}_f{f:04d}.jpg"
-            if p.exists():
-                im = grade.grade(Image.open(p).convert("RGB"))
-                if im.size != (W, H):
-                    im = im.resize((W, H), Image.LANCZOS)
-                last = im
-            else:
-                hilang += 1
-                im = last if last is not None else Image.new("RGB", (W, H), (2, 14, 28))
-            t = i / fps
-            fr = im.convert("RGBA")
-            for c in caps:
-                if c["t0"] <= t < c["t1"]:
-                    lay = layer(c["w"], c["hl"], int(round(118 * CAP_SCALE)))
-                    k = min(1.0, (t - c["t0"]) / 0.12); sc = 0.82 + 0.18 * (1 - (1 - k) ** 3)
-                    l2 = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.BICUBIC) if sc < 1 else lay
-                    if k < 1:
-                        l2 = l2.copy(); l2.putalpha(l2.getchannel("A").point(lambda v: int(v * min(1, k * 1.6))))
-                    fr.alpha_composite(l2, (W // 2 - l2.width // 2, int(H * CAP_Y) - l2.height // 2))
-                    break
-            enc.stdin.write(grade.grain(fr.convert("RGB"), i).tobytes())
-            i += 1
-            if on_progress and i % 100 == 0:
-                on_progress(i / total_frames)
+    hilang = 0
+
+    def dasar():  # frame render yang sudah di-grade & 1080x1920, berurutan
+        nonlocal hilang
+        last = None
+        for idx, a in enumerate(rencana["adegan"]):
+            for f in range(a["frames"]):
+                p = frames_dir / f"a{idx:02d}_f{f:04d}.jpg"
+                if p.exists():
+                    im = grade.grade(Image.open(p).convert("RGB"))
+                    if im.size != (W, H):
+                        im = im.resize((W, H), Image.LANCZOS)
+                    last = im
+                else:
+                    hilang += 1
+                    im = last if last is not None else Image.new("RGB", (W, H), (2, 14, 28))
+                yield im
+
+    def halus(src):  # frame tambahan (motion interpolation) supaya 60 fps: gerak kamera sangat mulus
+        if fps_out == fps:
+            yield from src
+            return
+        mi = subprocess.Popen(["ffmpeg", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps),
+                               "-i", "-", "-vf", f"minterpolate=fps={fps_out}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1",
+                               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        import threading
+
+        def isi():
+            for im in src:
+                mi.stdin.write(im.tobytes())
+            mi.stdin.close()
+        th = threading.Thread(target=isi, daemon=True); th.start()
+        n = W * H * 3
+        while True:
+            b = mi.stdout.read(n)
+            if len(b) < n:
+                break
+            yield Image.frombytes("RGB", (W, H), b)
+        th.join(); mi.wait()
+
+    total_out = int(total_frames * fps_out / fps)
+    i = 0
+    for im in halus(dasar()):
+        t = i / fps_out
+        fr = im.convert("RGBA")
+        for c in caps:
+            if c["t0"] <= t < c["t1"]:
+                lay = layer(c["w"], c["hl"], int(round(118 * CAP_SCALE)))
+                k = min(1.0, (t - c["t0"]) / 0.12); sc = 0.82 + 0.18 * (1 - (1 - k) ** 3)
+                l2 = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.BICUBIC) if sc < 1 else lay
+                if k < 1:
+                    l2 = l2.copy(); l2.putalpha(l2.getchannel("A").point(lambda v: int(v * min(1, k * 1.6))))
+                fr.alpha_composite(l2, (W // 2 - l2.width // 2, int(H * CAP_Y) - l2.height // 2))
+                break
+        enc.stdin.write(grade.grain(fr.convert("RGB"), i).tobytes())
+        i += 1
+        if on_progress and i % 100 == 0:
+            on_progress(min(1.0, i / total_out))
     enc.stdin.close(); enc.wait()
     if enc.returncode:
         raise RuntimeError("ffmpeg gagal merakit video")
