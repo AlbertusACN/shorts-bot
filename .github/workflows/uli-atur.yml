@@ -14,6 +14,7 @@ jobs:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
       YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_PUBLISH_TIME: '21:00'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,23 +34,10 @@ jobs:
           from pathlib import Path
           from bot import upload
           a = json.load(open('manual/aksi.json'))
-          yt = upload._youtube()
           if a.get('unggah_dari_run'):
               f = sorted(glob.glob('unduhan/**/short.mp4', recursive=True))[0]
               m = json.load(open('manual/meta.json'))
               import os
               vid = upload.run(Path(f), m['judul'], m['deskripsi'], m['tags'])
-              yt.videos().update(part='status', body={'id': vid, 'status': {
-                  'privacyStatus': 'private', 'publishAt': a['publishAt'], 'selfDeclaredMadeForKids': False,
-                  'containsSyntheticMedia': True}}).execute()
-              print('VIDEO BARU', vid, a['publishAt'])
-          for vid in a.get('jadikan_privat', []):
-              yt.videos().update(part='status', body={'id': vid, 'status': {
-                  'privacyStatus': 'private', 'selfDeclaredMadeForKids': False}}).execute()
-              print('PRIVAT', vid)
-          for vid, t in (a.get('jadwal') or {}).items():
-              yt.videos().update(part='status', body={'id': vid, 'status': {
-                  'privacyStatus': 'private', 'publishAt': t, 'selfDeclaredMadeForKids': False,
-                  'containsSyntheticMedia': True}}).execute()
-              print('JADWAL', vid, t)
+              print('VIDEO BARU', vid, upload.jadwal_tayang())
           PY
