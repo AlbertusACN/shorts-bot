@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-18-1754",
-  "updated_at": "2026-12-18T11:05:43+00:00",
+  "updated_at": "2026-12-18T11:05:50+00:00",
   "agents": [
     {
       "id": "riset",
@@ -29,16 +29,11 @@
     {
       "id": "upload",
       "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "task": "Menunggu persetujuan",
+      "progress": 0.0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:42:32+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Lampu merah pertama di dunia lebih tua dari mobil dan meledak"
-    },
     {
       "t": "2026-12-14T13:43:15+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-18T11:05:43+00:00",
       "agent": "editor",
       "msg": "Render selesai (11.6 MB)"
+    },
+    {
+      "t": "2026-12-18T11:05:50+00:00",
+      "agent": "upload",
+      "msg": "Pratinjau dikirim, menunggu persetujuan"
     }
   ],
   "posted_total": 0
