@@ -1,36 +1,36 @@
 {
-  "run_id": "2026-12-18-1754",
-  "updated_at": "2026-12-18T16:37:55+00:00",
+  "run_id": "2026-12-19-0042",
+  "updated_at": "2026-12-18T17:42:32+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Kata sehari-hari dari bahasa Portugis (Minggu, meja, sepatu)",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Minggu, Meja, Sepatu Ternyata Bukan Kata Asli Indonesia?",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 92 detik",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "upload",
       "status": "idle",
-      "task": "Tidak disetujui hari ini",
-      "progress": 0.0
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     }
   ],
   "log": [
