@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-18-1754",
-  "updated_at": "2026-12-18T10:57:09+00:00",
+  "updated_at": "2026-12-18T10:58:08+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.4
+      "status": "done",
+      "task": "Narasi 92 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:38:58+00:00",
-      "agent": "upload",
-      "msg": "ERROR: Telegram sendVideo gagal: Bad Request: chat not found"
-    },
     {
       "t": "2026-12-14T13:41:59+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-18T10:56:00+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 15 adegan"
+    },
+    {
+      "t": "2026-12-18T10:58:08+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 92 detik"
     }
   ],
   "posted_total": 0
