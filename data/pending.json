@@ -1,36 +1,34 @@
 {
-  "tanggal": "2026-12-16",
-  "topik": "Pisang matang bercahaya biru di bawah sinar UV",
-  "judul": "Pisang Matang Bisa Menyala Biru? Ini Rahasia Sinar Ultraviolet",
-  "kategori": "warna dan bentuk",
+  "tanggal": "2026-12-18",
+  "topik": "Kata sehari-hari dari bahasa Portugis (Minggu, meja, sepatu)",
+  "judul": "Minggu, Meja, Sepatu Ternyata Bukan Kata Asli Indonesia?",
+  "kategori": "kata dan bahasa sehari-hari",
   "sumber": [
-    "https://www.sciencedaily.com/releases/2008/10/081020093454.htm",
-    "https://www.pnas.org/content/106/37/15538",
-    "https://www.upi.com/Science_News/2008/10/22/Study-Ripe-bananas-look-blue-in-UV-light/70311224691554/",
-    "https://www.eurekalert.org/news-releases/920614"
+    "https://id.wikipedia.org/wiki/Daftar_kata_serapan_dari_bahasa_Portugis_dalam_bahasa_Indonesia",
+    "https://www.detik.com/edu/detikpedia/d-5901570/38-kata-serapan-bahasa-indonesia-dari-portugis-ada-keju-hingga-sinyo",
+    "https://www.medcom.id/pendidikan/news-pendidikan/zNPRoPEk-dari-bendera-hingga-sepatu-ini-17-kosakata-bahasa-indonesia-yang-diserap-dari-bahasa-portugis",
+    "https://pdfs.semanticscholar.org/4540/47d09d6b90e98be6380943e8d763686a6d49.pdf"
   ],
   "video_id": null,
-  "run_id": "2026-12-16-2244",
-  "gh_run_id": "49836613940",
-  "deskripsi": "Pisang kuning yang matang ternyata menyala biru terang di bawah sinar ultraviolet! Semua karena klorofil di kulitnya terurai jadi zat yang bisa berpendar biru. Bahkan muncul cincin biru di sekitar bintik cokelat pisang yang sangat matang. Sumber: ScienceDaily, PNAS, UPI, EurekAlert.\n\n#Shorts #FaktaUnik #Sains #Pisang",
+  "run_id": "2026-12-18-1754",
+  "gh_run_id": "50280375586",
+  "deskripsi": "Minggu, meja, sepatu, dan jendela ternyata kata serapan dari bahasa Portugis yang masuk sejak abad keenam belas lewat pedagang dan misionaris di Nusantara. Masih banyak lagi, dari keju, garpu, sampai sekolah! Sumber: Wikipedia Daftar kata serapan dari bahasa Portugis, detikEdu, Medcom.id, dan artikel ilmiah di Semantic Scholar.\n\n#Shorts #FaktaUnik #BahasaIndonesia #KataSerapan",
   "tags": [
+    "kata serapan",
+    "bahasa Portugis",
+    "bahasa Indonesia",
     "fakta unik",
-    "pisang",
-    "sinar ultraviolet",
-    "black light",
-    "sains",
-    "klorofil",
-    "fakta sains",
-    "pisang bercahaya",
-    "fluoresensi",
+    "asal usul kata",
+    "sejarah bahasa",
+    "Portugis di Nusantara",
+    "Maluku",
+    "kosakata",
+    "fakta bahasa",
     "edukasi",
-    "fakta buah"
+    "bahasa Melayu"
   ],
   "catatan": "",
-  "percobaan": 2,
-  "topik_ditolak": [
-    "Bulu kok badminton dari satu sayap yang sama"
-  ],
-  "status": "menunggu",
-  "diingatkan": true
+  "percobaan": 1,
+  "topik_ditolak": [],
+  "status": "menunggu"
 }
