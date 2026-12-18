@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-18-1754",
-  "updated_at": "2026-12-18T11:05:50+00:00",
+  "updated_at": "2026-12-18T16:37:55+00:00",
   "agents": [
     {
       "id": "riset",
@@ -28,17 +28,12 @@
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu persetujuan",
+      "status": "idle",
+      "task": "Tidak disetujui hari ini",
       "progress": 0.0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:43:15+00:00",
-      "agent": "naskah",
-      "msg": "Naskah siap, 16 adegan"
-    },
     {
       "t": "2026-12-14T13:46:00+00:00",
       "agent": "suara",
@@ -233,6 +228,11 @@
       "t": "2026-12-18T11:05:50+00:00",
       "agent": "upload",
       "msg": "Pratinjau dikirim, menunggu persetujuan"
+    },
+    {
+      "t": "2026-12-18T16:37:55+00:00",
+      "agent": "upload",
+      "msg": "Video kedaluwarsa tanpa persetujuan"
     }
   ],
   "posted_total": 0
