@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-19-1725",
-  "updated_at": "2026-12-19T10:26:21+00:00",
+  "updated_at": "2026-12-19T10:26:54+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Bentuk asli tetesan hujan",
-      "progress": 0.3
+      "status": "done",
+      "task": "Bentuk Tetesan Hujan yang Kamu Gambar Ternyata Salah!",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:54:42+00:00",
-      "agent": "upload",
-      "msg": "ERROR: Telegram sendVideo gagal: Bad Request: chat not found"
-    },
     {
       "t": "2026-12-14T14:14:26+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-19T10:26:20+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Bentuk asli tetesan hujan"
+    },
+    {
+      "t": "2026-12-19T10:26:54+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 16 adegan"
     }
   ],
   "posted_total": 0
