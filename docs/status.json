@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-19-1725",
-  "updated_at": "2026-12-19T10:26:20+00:00",
+  "updated_at": "2026-12-19T10:26:21+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "working",
+      "task": "Menulis naskah: Bentuk asli tetesan hujan",
+      "progress": 0.3
     },
     {
       "id": "suara",
