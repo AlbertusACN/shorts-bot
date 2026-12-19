@@ -1,34 +1,31 @@
 {
-  "tanggal": "2026-12-18",
-  "topik": "Kata sehari-hari dari bahasa Portugis (Minggu, meja, sepatu)",
-  "judul": "Minggu, Meja, Sepatu Ternyata Bukan Kata Asli Indonesia?",
-  "kategori": "kata dan bahasa sehari-hari",
+  "tanggal": "2026-12-19",
+  "topik": "Bentuk asli tetesan hujan",
+  "judul": "Bentuk Tetesan Hujan yang Kamu Gambar Ternyata Salah!",
+  "kategori": "cuaca dan langit",
   "sumber": [
-    "https://id.wikipedia.org/wiki/Daftar_kata_serapan_dari_bahasa_Portugis_dalam_bahasa_Indonesia",
-    "https://www.detik.com/edu/detikpedia/d-5901570/38-kata-serapan-bahasa-indonesia-dari-portugis-ada-keju-hingga-sinyo",
-    "https://www.medcom.id/pendidikan/news-pendidikan/zNPRoPEk-dari-bendera-hingga-sepatu-ini-17-kosakata-bahasa-indonesia-yang-diserap-dari-bahasa-portugis",
-    "https://pdfs.semanticscholar.org/4540/47d09d6b90e98be6380943e8d763686a6d49.pdf"
+    "https://gpm.nasa.gov/education/videos/anatomy-raindrop",
+    "https://www.usgs.gov/water-science-school/science/are-raindrops-shaped-teardrops"
   ],
   "video_id": null,
-  "run_id": "2026-12-18-1754",
-  "gh_run_id": "50280375586",
-  "deskripsi": "Minggu, meja, sepatu, dan jendela ternyata kata serapan dari bahasa Portugis yang masuk sejak abad keenam belas lewat pedagang dan misionaris di Nusantara. Masih banyak lagi, dari keju, garpu, sampai sekolah! Sumber: Wikipedia Daftar kata serapan dari bahasa Portugis, detikEdu, Medcom.id, dan artikel ilmiah di Semantic Scholar.\n\n#Shorts #FaktaUnik #BahasaIndonesia #KataSerapan",
+  "run_id": "2026-12-19-1725",
+  "gh_run_id": "50476064231",
+  "deskripsi": "Selama ini kita menggambar tetesan hujan seperti air mata, padahal bentuk aslinya bulat atau mirip roti burger. Tonton gimana tekanan udara mengubah bentuknya, sampai bisa mirip kacang merah, parasut, lalu pecah. Sumber: NASA Global Precipitation Measurement (gpm.nasa.gov) dan USGS Water Science School (usgs.gov).\n\n#Shorts #FaktaUnik #Sains #Hujan",
   "tags": [
-    "kata serapan",
-    "bahasa Portugis",
-    "bahasa Indonesia",
+    "tetesan hujan",
+    "bentuk tetesan hujan",
     "fakta unik",
-    "asal usul kata",
-    "sejarah bahasa",
-    "Portugis di Nusantara",
-    "Maluku",
-    "kosakata",
-    "fakta bahasa",
-    "edukasi",
-    "bahasa Melayu"
+    "fakta sains",
+    "hujan",
+    "NASA",
+    "USGS",
+    "tegangan permukaan",
+    "fakta cuaca",
+    "sains seru",
+    "edukasi"
   ],
   "catatan": "",
   "percobaan": 1,
   "topik_ditolak": [],
-  "status": "kedaluwarsa"
+  "status": "menunggu"
 }
