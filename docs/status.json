@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-19-1725",
-  "updated_at": "2026-12-19T10:35:10+00:00",
+  "updated_at": "2026-12-19T10:35:12+00:00",
   "agents": [
     {
       "id": "riset",
@@ -22,8 +22,8 @@
     },
     {
       "id": "editor",
-      "status": "working",
-      "task": "Menganimasikan & merender video",
+      "status": "done",
+      "task": "Video siap",
       "progress": 1.0
     },
     {
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:15:01+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Lebih tinggi di pagi hari"
-    },
     {
       "t": "2026-12-14T14:15:31+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-19T10:27:49+00:00",
       "agent": "suara",
       "msg": "Suara selesai, 85 detik"
+    },
+    {
+      "t": "2026-12-19T10:35:12+00:00",
+      "agent": "editor",
+      "msg": "Render selesai (10.3 MB)"
     }
   ],
   "posted_total": 0
