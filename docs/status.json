@@ -1,44 +1,39 @@
 {
-  "run_id": "2026-12-19-1207",
-  "updated_at": "2026-12-19T05:07:06+00:00",
+  "run_id": "2026-12-19-1725",
+  "updated_at": "2026-12-19T10:25:54+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
-      "progress": 0
+      "status": "working",
+      "task": "Mencari fakta unik hari ini",
+      "progress": 0.2
     },
     {
       "id": "naskah",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "suara",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "editor",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     },
     {
       "id": "upload",
-      "status": "idle",
-      "task": "Istirahat sampai jadwal berikutnya",
+      "status": "queued",
+      "task": "Menunggu giliran",
       "progress": 0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T13:46:00+00:00",
-      "agent": "suara",
-      "msg": "Suara selesai, 90 detik"
-    },
     {
       "t": "2026-12-14T13:54:38+00:00",
       "agent": "editor",
@@ -233,6 +228,11 @@
       "t": "2026-12-18T16:37:55+00:00",
       "agent": "upload",
       "msg": "Video kedaluwarsa tanpa persetujuan"
+    },
+    {
+      "t": "2026-12-19T10:25:54+00:00",
+      "agent": "riset",
+      "msg": "Mulai riset topik baru"
     }
   ],
   "posted_total": 0
