@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-19-1725",
-  "updated_at": "2026-12-19T10:26:56+00:00",
+  "updated_at": "2026-12-19T10:27:49+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.05
+      "status": "done",
+      "task": "Narasi 85 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:14:26+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-14T14:15:01+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-19T10:26:54+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 16 adegan"
+    },
+    {
+      "t": "2026-12-19T10:27:49+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 85 detik"
     }
   ],
   "posted_total": 0
