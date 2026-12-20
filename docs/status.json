@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-20-1156",
-  "updated_at": "2026-12-20T04:56:01+00:00",
+  "updated_at": "2026-12-20T07:42:26+00:00",
   "agents": [
     {
       "id": "riset",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:17:27+00:00",
-      "agent": "suara",
-      "msg": "Suara selesai, 94 detik"
-    },
     {
       "t": "2026-12-14T14:25:32+00:00",
       "agent": "editor",
@@ -233,7 +228,21 @@
       "t": "2026-12-19T10:35:17+00:00",
       "agent": "upload",
       "msg": "Pratinjau dikirim, menunggu persetujuan"
+    },
+    {
+      "t": "2026-12-20T07:42:26+00:00",
+      "agent": "riset",
+      "msg": "Sesi belajar mingguan selesai: Pemilik ingin visual beranimasi, bukan statis"
     }
   ],
-  "posted_total": 0
+  "posted_total": 0,
+  "pelajaran": {
+    "diperbarui": "2026-12-20T14:42:26+07:00",
+    "poin": [
+      "Pemilik ingin visual beranimasi, bukan statis",
+      "Belum ada data performa, pola masih dugaan",
+      "Ajukan topik lebih cepat agar tidak kedaluwarsa"
+    ],
+    "video_dianalisis": 0
+  }
 }
