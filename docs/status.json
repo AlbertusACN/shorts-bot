@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-20-1731",
-  "updated_at": "2026-12-20T10:33:46+00:00",
+  "updated_at": "2026-12-20T10:34:24+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.6
+      "status": "done",
+      "task": "Narasi 97 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:40:32+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Ketchup dan kecap berasal dari satu kata, awalnya tanpa tomat"
-    },
     {
       "t": "2026-12-14T14:41:04+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-20T10:32:42+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 15 adegan"
+    },
+    {
+      "t": "2026-12-20T10:34:24+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 97 detik"
     }
   ],
   "posted_total": 0
