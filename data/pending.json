@@ -1,32 +1,32 @@
 {
-  "tanggal": "2026-12-19",
-  "topik": "Bentuk asli tetesan hujan",
-  "judul": "Bentuk Tetesan Hujan yang Kamu Gambar Ternyata Salah!",
-  "kategori": "cuaca dan langit",
+  "tanggal": "2026-12-20",
+  "topik": "Sepeda pertama tanpa pedal & letusan Tambora",
+  "judul": "Dulu Sepeda Bukan Dikayuh, Tapi Didorong Kaki! Gara-gara Tambora?",
+  "kategori": "transportasi sehari-hari",
   "sumber": [
-    "https://gpm.nasa.gov/education/videos/anatomy-raindrop",
-    "https://www.usgs.gov/water-science-school/science/are-raindrops-shaped-teardrops"
+    "https://www.smithsonianmag.com/smart-news/wooden-running-machine-was-your-fixies-great-great-grandpa-180962152/",
+    "https://en.wikipedia.org/wiki/Dandy_horse",
+    "https://historyfacts.com/science-industry/fact/volcanic-eruption-bicycle-invention/"
   ],
   "video_id": null,
-  "run_id": "2026-12-19-1725",
-  "gh_run_id": "50476064231",
-  "deskripsi": "Selama ini kita menggambar tetesan hujan seperti air mata, padahal bentuk aslinya bulat atau mirip roti burger. Tonton gimana tekanan udara mengubah bentuknya, sampai bisa mirip kacang merah, parasut, lalu pecah. Sumber: NASA Global Precipitation Measurement (gpm.nasa.gov) dan USGS Water Science School (usgs.gov).\n\n#Shorts #FaktaUnik #Sains #Hujan",
+  "run_id": "2026-12-20-1731",
+  "gh_run_id": "50613701674",
+  "deskripsi": "Sepeda pertama di dunia ternyata tidak punya pedal! Laufmaschine buatan Karl Drais tahun 1817 dijalankan dengan menjejakkan kaki ke tanah, dan penemuannya diduga terdorong oleh letusan Gunung Tambora di Sumbawa. Sumber: Smithsonian Magazine, Wikipedia (Dandy horse), History Facts.\n\n#Shorts #FaktaUnik #SejarahSepeda #Tambora",
   "tags": [
-    "tetesan hujan",
-    "bentuk tetesan hujan",
+    "sepeda pertama",
+    "sejarah sepeda",
+    "Karl Drais",
+    "Laufmaschine",
+    "draisine",
+    "letusan Tambora",
+    "Tahun Tanpa Musim Panas",
     "fakta unik",
-    "fakta sains",
-    "hujan",
-    "NASA",
-    "USGS",
-    "tegangan permukaan",
-    "fakta cuaca",
-    "sains seru",
-    "edukasi"
+    "sejarah transportasi",
+    "dandy horse",
+    "fakta sejarah"
   ],
   "catatan": "",
   "percobaan": 1,
   "topik_ditolak": [],
-  "status": "menunggu",
-  "diingatkan": true
+  "status": "menunggu"
 }
