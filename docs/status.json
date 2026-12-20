@@ -1,36 +1,36 @@
 {
-  "run_id": "2026-12-20-1731",
-  "updated_at": "2026-12-20T10:41:51+00:00",
+  "run_id": "2026-12-20-1909",
+  "updated_at": "2026-12-20T12:09:40+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Sepeda pertama tanpa pedal & letusan Tambora",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Dulu Sepeda Bukan Dikayuh, Tapi Didorong Kaki! Gara-gara Tambora?",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 97 detik",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu persetujuan",
-      "progress": 0.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     }
   ],
   "log": [
