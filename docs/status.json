@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-20-1731",
-  "updated_at": "2026-12-20T10:41:45+00:00",
+  "updated_at": "2026-12-20T10:41:51+00:00",
   "agents": [
     {
       "id": "riset",
@@ -29,16 +29,11 @@
     {
       "id": "upload",
       "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "task": "Menunggu persetujuan",
+      "progress": 0.0
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:43:34+00:00",
-      "agent": "suara",
-      "msg": "Suara selesai, 88 detik"
-    },
     {
       "t": "2026-12-14T14:51:10+00:00",
       "agent": "editor",
@@ -233,6 +228,11 @@
       "t": "2026-12-20T10:41:45+00:00",
       "agent": "editor",
       "msg": "Render selesai (13.0 MB)"
+    },
+    {
+      "t": "2026-12-20T10:41:51+00:00",
+      "agent": "upload",
+      "msg": "Pratinjau dikirim, menunggu persetujuan"
     }
   ],
   "posted_total": 0
