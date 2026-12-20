@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-20-1731",
-  "updated_at": "2026-12-20T10:32:08+00:00",
+  "updated_at": "2026-12-20T10:32:42+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Sepeda pertama tanpa pedal & letusan Tambora",
-      "progress": 0.3
+      "status": "done",
+      "task": "Dulu Sepeda Bukan Dikayuh, Tapi Didorong Kaki! Gara-gara Tambora?",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:39:58+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-14T14:40:32+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-20T10:32:06+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Sepeda pertama tanpa pedal & letusan Tambora"
+    },
+    {
+      "t": "2026-12-20T10:32:42+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 15 adegan"
     }
   ],
   "posted_total": 0
