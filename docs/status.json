@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:49:29+00:00",
+  "updated_at": "2026-12-21T12:49:31+00:00",
   "agents": [
     {
       "id": "riset",
@@ -23,8 +23,8 @@
     {
       "id": "editor",
       "status": "working",
-      "task": "Menghidupkan gambar jadi video AI",
-      "progress": 0.35
+      "task": "Menganimasikan & merender video",
+      "progress": 0.45
     },
     {
       "id": "upload",
