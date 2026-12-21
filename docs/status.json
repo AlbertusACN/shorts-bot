@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:39:55+00:00",
+  "updated_at": "2026-12-21T12:39:57+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "queued",
-      "task": "Menunggu giliran",
-      "progress": 0
+      "status": "working",
+      "task": "Menulis naskah: Knocker-upper: jam weker manusia sebelum ada alarm",
+      "progress": 0.3
     },
     {
       "id": "suara",
