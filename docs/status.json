@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:39:57+00:00",
+  "updated_at": "2026-12-21T12:40:33+00:00",
   "agents": [
     {
       "id": "riset",
@@ -10,9 +10,9 @@
     },
     {
       "id": "naskah",
-      "status": "working",
-      "task": "Menulis naskah: Knocker-upper: jam weker manusia sebelum ada alarm",
-      "progress": 0.3
+      "status": "done",
+      "task": "Dulu Alarm Bukan Jam, Tapi Manusia Pengetuk Jendela!",
+      "progress": 1.0
     },
     {
       "id": "suara",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T21:55:44+00:00",
-      "agent": "riset",
-      "msg": "Mulai riset topik baru"
-    },
     {
       "t": "2026-12-14T21:56:13+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-21T12:39:55+00:00",
       "agent": "riset",
       "msg": "Topik terpilih: Knocker-upper: jam weker manusia sebelum ada alarm"
+    },
+    {
+      "t": "2026-12-21T12:40:33+00:00",
+      "agent": "naskah",
+      "msg": "Naskah siap, 16 adegan"
     }
   ],
   "posted_total": 0
