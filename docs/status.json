@@ -1,12 +1,12 @@
 {
   "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:39:28+00:00",
+  "updated_at": "2026-12-21T12:39:55+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "working",
-      "task": "Mencari fakta unik hari ini",
-      "progress": 0.2
+      "status": "done",
+      "task": "Topik: Knocker-upper: jam weker manusia sebelum ada alarm",
+      "progress": 1.0
     },
     {
       "id": "naskah",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T14:51:15+00:00",
-      "agent": "upload",
-      "msg": "Pratinjau dikirim, menunggu persetujuan"
-    },
     {
       "t": "2026-12-14T21:55:44+00:00",
       "agent": "riset",
@@ -233,6 +228,11 @@
       "t": "2026-12-21T12:39:28+00:00",
       "agent": "riset",
       "msg": "Mulai riset topik baru"
+    },
+    {
+      "t": "2026-12-21T12:39:55+00:00",
+      "agent": "riset",
+      "msg": "Topik terpilih: Knocker-upper: jam weker manusia sebelum ada alarm"
     }
   ],
   "posted_total": 0
