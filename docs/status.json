@@ -1,36 +1,36 @@
 {
-  "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:51:36+00:00",
+  "run_id": "2026-12-21-2210",
+  "updated_at": "2026-12-21T15:10:58+00:00",
   "agents": [
     {
       "id": "riset",
-      "status": "done",
-      "task": "Topik: Knocker-upper: jam weker manusia sebelum ada alarm",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "naskah",
-      "status": "done",
-      "task": "Dulu Alarm Bukan Jam, Tapi Manusia Pengetuk Jendela!",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "suara",
-      "status": "done",
-      "task": "Narasi 89 detik",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "editor",
-      "status": "done",
-      "task": "Video siap",
-      "progress": 1.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     },
     {
       "id": "upload",
-      "status": "queued",
-      "task": "Menunggu persetujuan",
-      "progress": 0.0
+      "status": "idle",
+      "task": "Istirahat sampai jadwal berikutnya",
+      "progress": 0
     }
   ],
   "log": [
