@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-21-1939",
-  "updated_at": "2026-12-21T12:42:39+00:00",
+  "updated_at": "2026-12-21T12:42:51+00:00",
   "agents": [
     {
       "id": "riset",
@@ -16,9 +16,9 @@
     },
     {
       "id": "suara",
-      "status": "working",
-      "task": "Merekam suara narasi",
-      "progress": 0.88
+      "status": "done",
+      "task": "Narasi 89 detik",
+      "progress": 1.0
     },
     {
       "id": "editor",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T21:56:13+00:00",
-      "agent": "riset",
-      "msg": "Topik terpilih: Roti sebagai penghapus pensil sebelum ada karet"
-    },
     {
       "t": "2026-12-14T21:56:50+00:00",
       "agent": "naskah",
@@ -233,6 +228,11 @@
       "t": "2026-12-21T12:40:33+00:00",
       "agent": "naskah",
       "msg": "Naskah siap, 16 adegan"
+    },
+    {
+      "t": "2026-12-21T12:42:51+00:00",
+      "agent": "suara",
+      "msg": "Suara selesai, 89 detik"
     }
   ],
   "posted_total": 0
