@@ -27,5 +27,6 @@
   "catatan": "",
   "percobaan": 1,
   "topik_ditolak": [],
-  "status": "menunggu"
+  "status": "menunggu",
+  "diingatkan": true
 }
