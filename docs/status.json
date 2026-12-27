@@ -1,6 +1,6 @@
 {
   "run_id": "2026-12-27-1241",
-  "updated_at": "2026-12-27T05:41:05+00:00",
+  "updated_at": "2026-12-27T08:22:25+00:00",
   "agents": [
     {
       "id": "riset",
@@ -34,11 +34,6 @@
     }
   ],
   "log": [
-    {
-      "t": "2026-12-14T22:06:11+00:00",
-      "agent": "upload",
-      "msg": "Pratinjau dikirim, menunggu persetujuan"
-    },
     {
       "t": "2026-12-16T00:53:31+00:00",
       "agent": "riset",
@@ -233,7 +228,21 @@
       "t": "2026-12-26T16:56:53+00:00",
       "agent": "upload",
       "msg": "Video kedaluwarsa tanpa persetujuan"
+    },
+    {
+      "t": "2026-12-27T08:22:25+00:00",
+      "agent": "riset",
+      "msg": "Sesi belajar mingguan selesai: Pemilik ingin visual bergerak, bukan statis"
     }
   ],
-  "posted_total": 0
+  "posted_total": 0,
+  "pelajaran": {
+    "diperbarui": "2026-12-27T15:22:25+07:00",
+    "poin": [
+      "Pemilik ingin visual bergerak, bukan statis",
+      "Dua topik kedaluwarsa: ajukan lebih awal",
+      "Belum ada data performa, semua dugaan"
+    ],
+    "video_dianalisis": 0
+  }
 }
