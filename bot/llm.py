@@ -25,8 +25,9 @@ def _check(resp) -> None:
         raise RuntimeError("Jawaban Claude terpotong (max_tokens).")
 
 
-def ask_json(system: str, prompt: str, schema: dict, effort: str = "medium") -> dict:
-    """Satu panggilan dengan structured output: hasil dijamin JSON sesuai schema."""
+def ask_json(system: str, prompt: str | list, schema: dict, effort: str = "medium") -> dict:
+    """Satu panggilan dengan structured output: hasil dijamin JSON sesuai schema.
+    prompt boleh berupa teks, atau daftar content block (mis. gambar + teks)."""
     resp = client().beta.messages.create(
         model=MODEL,
         max_tokens=16000,

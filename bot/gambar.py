@@ -26,7 +26,10 @@ PENYEDIA = (os.getenv("IMAGE_PROVIDER") or "pollinations").lower()
 
 
 def _prompt(visual: str) -> str:
-    return f"{visual.strip().rstrip('.')}. Style: {GAYA}"
+    from . import pola
+    tambahan = pola.pengaturan("editor").get("gaya_tambahan", "")
+    gaya = f"{GAYA}, {tambahan}" if tambahan else GAYA
+    return f"{visual.strip().rstrip('.')}. Style: {gaya}"
 
 
 def _simpan(data: bytes, path: Path) -> Path:

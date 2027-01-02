@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import pelajaran
+from . import pelajaran, pola
 from . import status as st
 from . import telegram
 
@@ -46,13 +46,13 @@ def minta(pending: dict, video: Path):
     if not telegram.aktif():
         print("[persetujuan] TELEGRAM_* belum diatur, pratinjau tidak dikirim.")
         return
-    jam = os.getenv("YT_PUBLISH_TIME", "19:00")
+    from .upload import label_tayang
     caption = (
         f"🎬 <b>Video hari ini siap ditinjau</b>\n\n"
         f"<b>Judul:</b> {esc(pending['judul'])}\n"
         f"<b>Topik:</b> {esc(pending['topik'])}\n"
         f"<b>Sumber:</b> {esc(', '.join(pending.get('sumber', [])[:2])) or '-'}\n\n"
-        f"Setujui sebelum jam {jam} WIB supaya tayang tepat waktu.\n"
+        f"Kalau disetujui, tayang {label_tayang()}, jam ramai penonton di Amerika. Batas setuju jam 23:00 WIB.\n"
         f"Mau ada yang diubah? Ketik catatanmu di chat ini dulu, lalu tekan Buat ulang."
     )
     if pending.get("percobaan", 1) > 1:
@@ -82,7 +82,8 @@ BANTUAN = (
     "/aturan &lt;teks&gt; – tambah aturan permanen (mis. /aturan jangan bahas topik horor)\n"
     "/aturan – lihat semua aturan\n"
     "/hapus &lt;nomor&gt; – hapus aturan\n"
-    "/pelajaran – lihat hasil belajar tim\n\n"
+    "/pelajaran – lihat hasil belajar tim\n"
+    "/pola – lihat hal baru yang dipelajari tim hari ini\n\n"
     "Saat ada video menunggu, pesan biasa dianggap catatan revisi untuk tombol Buat ulang."
 )
 
@@ -109,6 +110,18 @@ def _perintah(teks: str):
                 f"🧠 <b>Hasil belajar</b> ({p['video_dianalisis']} video, {p['diperbarui'][:10]})\n\n{esc(p['ringkasan'])}\n\n"
                 + "<b>Berhasil:</b>\n" + "\n".join(f"• {esc(x)}" for x in p["yang_berhasil"])
                 + "\n\n<b>Kurang:</b>\n" + "\n".join(f"• {esc(x)}" for x in p["yang_kurang"]))
+    elif cmd == "/pola":
+        d = pola.baca()
+        hari = pola.pola_hari_ini(d)
+        r = pola.ringkas(d)
+        telegram.kirim_pesan(
+            "📚 <b>Buku pola tim</b>\n\n"
+            + ("<b>Dipelajari hari ini:</b>\n" + "\n".join(
+                f"• {pola.AGENTS[p['agent']]}: {esc(p['nama'])}. {esc(p['instruksi'])}" for p in hari)
+               if hari else "Belum ada pola baru hari ini (sesi belajar jalan tiap 06:00 WIB).")
+            + "\n\n<b>Total per karyawan</b> (✅ terbukti / 🧪 dicoba / ❌ gagal):\n"
+            + "\n".join(f"• {n}: {r[a]['total']} pola (✅{r[a]['terbukti']} 🧪{r[a]['dicoba'] + r[a]['baru']} ❌{r[a]['gagal']})"
+                        for a, n in pola.AGENTS.items()))
     else:
         telegram.kirim_pesan(BANTUAN)
 
@@ -177,8 +190,8 @@ def cek() -> str:
             _status_upload("Tidak disetujui hari ini", "idle", "Video kedaluwarsa tanpa persetujuan")
         elif sekarang.hour >= JAM_PENGINGAT and not pending.get("diingatkan"):
             pending["diingatkan"] = True
-            telegram.kirim_pesan(f"⏰ Pengingat: video <b>{esc(pending['judul'])}</b> belum disetujui. Tayang jam "
-                                 f"{os.getenv('YT_PUBLISH_TIME', '19:00')} WIB kalau disetujui sekarang.",
+            telegram.kirim_pesan(f"⏰ Pengingat: video <b>{esc(pending['judul'])}</b> belum disetujui. Tayang "
+                                 f"{label_tayang()} kalau disetujui sekarang.",
                                  tombol(rid))
     if pending:
         simpan(pending)

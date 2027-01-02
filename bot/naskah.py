@@ -1,4 +1,4 @@
-"""Nara (naskah): ubah hasil riset jadi naskah Shorts 65-85 detik, dipecah per adegan.
+"""Nara (naskah): ubah hasil riset jadi naskah Shorts bahasa Inggris 65-85 detik, dipecah per adegan.
 
 Setiap adegan punya narasi (dibacakan Sora) dan deskripsi gambar (dibuat jadi ilustrasi
 lalu dianimasikan Edo), supaya gambar selalu memperlihatkan apa yang sedang diceritakan.
@@ -7,43 +7,43 @@ from __future__ import annotations
 
 import json
 
-from . import llm, pelajaran
+from . import llm, pelajaran, pola
 
 SYSTEM = (
-    "Kamu Nara, penulis naskah YouTube Shorts berbahasa Indonesia yang santai dan akrab "
-    "(pakai 'kamu', bukan 'Anda'). Gaya: kalimat pendek, energik, mudah diucapkan, tanpa emoji, "
-    "tanpa singkatan atau angka romawi yang sulit dibaca mesin suara. Jangan menambah klaim yang "
-    "tidak ada di hasil riset. Kamu juga sutradara visual: untuk setiap adegan kamu menulis "
-    "deskripsi gambar yang memperlihatkan dengan jelas apa yang sedang dinarasikan."
+    "You are Nara, the scriptwriter for an English-language YouTube Shorts channel with a global "
+    "audience. Style: casual and friendly (talk to 'you'), short punchy sentences, easy to say out loud, "
+    "plain international English, no emoji, no abbreviations or roman numerals a text-to-speech voice "
+    "would misread. Never add claims that are not in the research. You are also the visual director: "
+    "for every scene you write an image description that clearly shows what is being narrated."
 )
 
 SCHEMA = {
     "type": "object",
     "properties": {
-        "judul": {"type": "string", "description": "Judul YouTube maks 70 karakter, memancing rasa penasaran, jujur"},
+        "judul": {"type": "string", "description": "English YouTube title, max 70 characters, sparks curiosity, honest (no clickbait lies)"},
         "tokoh": {
             "type": "string",
-            "description": "Bahasa Inggris. Deskripsi singkat benda/tokoh utama yang muncul berulang (warna, bentuk, ciri khas), supaya tampilannya konsisten di semua gambar. Kosongkan bila tidak ada.",
+            "description": "Short description of the main object/character that appears repeatedly (color, shape, distinctive features), so it looks consistent in every image. Leave empty if none.",
         },
         "adegan": {
             "type": "array",
-            "description": "12-16 adegan berurutan. Adegan pertama adalah hook yang mengejutkan. Dua adegan terakhir: kesimpulan, lalu ajakan follow untuk fakta unik besok.",
+            "description": "12-16 scenes in order. The first scene is a surprising hook. Last two scenes: the conclusion, then a call to follow for tomorrow's fact.",
             "items": {
                 "type": "object",
                 "properties": {
-                    "narasi": {"type": "string", "description": "1-2 kalimat pendek, total maks 24 kata"},
+                    "narasi": {"type": "string", "description": "English narration, 1-2 short sentences, max 24 words in total"},
                     "visual": {
                         "type": "string",
-                        "description": "Bahasa Inggris, 15-40 kata. Satu adegan kartun penjelasan (gaya video edukasi 2D) yang memperlihatkan isi narasi: tokoh kartun sederhana yang sedang beraksi/berekspresi, atau metafora visual yang lucu (mis. otak tersambar petir untuk 'paham'), latar sederhana, sudut kamera. Tanpa tulisan/huruf di gambar. Hindari wajah orang nyata dan logo merek.",
+                        "description": "15-40 words. One explainer cartoon scene (2D educational video style) that shows the narration: a simple cartoon character acting or reacting, or a funny visual metaphor (e.g. a brain struck by lightning for 'understanding'), simple background, camera angle. No text or letters in the image. Avoid real people's faces and brand logos.",
                     },
                 },
                 "required": ["narasi", "visual"],
                 "additionalProperties": False,
             },
         },
-        "deskripsi": {"type": "string", "description": "Deskripsi YouTube 2-4 kalimat, sebut sumber di akhir"},
-        "tags": {"type": "array", "items": {"type": "string"}, "description": "8-12 tag"},
-        "hashtags": {"type": "array", "items": {"type": "string"}, "description": "3-5 hashtag termasuk #Shorts, diawali #"},
+        "deskripsi": {"type": "string", "description": "English YouTube description, 2-4 sentences, cite the source at the end"},
+        "tags": {"type": "array", "items": {"type": "string"}, "description": "8-12 English tags"},
+        "hashtags": {"type": "array", "items": {"type": "string"}, "description": "3-5 English hashtags including #Shorts, each starting with #"},
     },
     "required": ["judul", "tokoh", "adegan", "deskripsi", "tags", "hashtags"],
     "additionalProperties": False,
@@ -57,21 +57,22 @@ def jumlah_kata(n: dict) -> int:
 
 
 def run(riset: dict, catatan: str = "") -> dict:
-    prompt = f"""Hasil riset dari Rara:
+    prompt = f"""Research from Rara:
 {json.dumps(riset, ensure_ascii=False, indent=2)}
 
-Tulis naskah Shorts berdurasi 65-85 detik (total narasi 175-210 kata), dipecah jadi 12-16 adegan.
-Alur: hook mengejutkan -> penjelasan fakta langkah demi langkah -> 2-3 detail yang bikin kagum ->
-kesimpulan -> ajakan follow. Setiap adegan = satu gambar, jadi pecah penjelasan supaya tiap
-gambar bisa memperlihatkan satu hal dengan jelas (mis. proses, perbandingan, sebelum-sesudah,
-close-up bagian kecil, adegan sejarah)."""
+Write an English Shorts script of 65-85 seconds (total narration 175-210 words), split into 12-16 scenes.
+Flow: surprising hook -> explain the fact step by step -> 2-3 details that amaze ->
+conclusion -> call to follow. Every scene = one image, so break the explanation up so each
+image can clearly show one thing (e.g. a process, a comparison, before-after,
+close-up of a small part, a historical scene)."""
     prompt += pelajaran.untuk_prompt("naskah")
+    prompt += pola.untuk_prompt("naskah")
     if catatan:
-        prompt += f"\n\nCatatan dari pemilik channel untuk video ini (wajib diikuti): {catatan}"
+        prompt += f"\n\nNote from the channel owner for this video (must be followed; it may be in Indonesian): {catatan}"
     data = llm.ask_json(SYSTEM, prompt, SCHEMA)
     if jumlah_kata(data) < MIN_KATA:
-        data = llm.ask_json(SYSTEM, prompt + f"\n\nPENTING: versi sebelumnya hanya {jumlah_kata(data)} kata. "
-                            f"Tambahkan adegan atau detail menarik sampai total narasi minimal 180 kata.", SCHEMA)
+        data = llm.ask_json(SYSTEM, prompt + f"\n\nIMPORTANT: the previous version had only {jumlah_kata(data)} words. "
+                            f"Add scenes or interesting details until the narration is at least 180 words.", SCHEMA)
     if "#Shorts" not in data["hashtags"]:
         data["hashtags"].append("#Shorts")
     return data

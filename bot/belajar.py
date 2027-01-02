@@ -10,14 +10,14 @@ import json
 from html import escape as esc
 from datetime import datetime, timedelta, timezone
 
-from . import llm, pelajaran, telegram
+from . import llm, pelajaran, pola, telegram
 from . import status as st
 
 WIB = timezone(timedelta(hours=7))
 
 SYSTEM = (
-    "Kamu analis konten YouTube Shorts untuk channel berbahasa Indonesia tentang fakta unik dari "
-    "hal sederhana. Tugasmu: menarik pelajaran yang bisa langsung dipakai tim (Rara si periset dan "
+    "Kamu analis konten YouTube Shorts untuk channel berbahasa Inggris (penonton global) tentang fakta unik dari "
+    "hal sederhana. Arahan untuk Rara dan Nara tulis dalam bahasa Inggris. Tugasmu: menarik pelajaran yang bisa langsung dipakai tim (Rara si periset dan "
     "Nara si penulis naskah) dari data performa dan masukan pemilik channel. Jujur soal ketidakpastian: "
     "dengan sedikit video, sebut pola sebagai dugaan, jangan kesimpulan pasti. Setiap poin singkat (maks 20 kata) "
     "dan bisa ditindaklanjuti."
@@ -34,9 +34,24 @@ SCHEMA = {
         "kategori_favorit": {"type": "array", "items": {"type": "string"}, "description": "maks 5 kategori topik dengan performa terbaik"},
         "topik_dihindari": {"type": "array", "items": {"type": "string"}, "description": "maks 6 jenis topik yang sebaiknya dihindari"},
         "poin_dashboard": {"type": "array", "items": {"type": "string"}, "description": "3 poin super singkat (maks 8 kata) untuk ditampilkan di dashboard"},
+        "penilaian_pola": {
+            "type": "array",
+            "description": "Penilaian untuk setiap pola berstatus 'dicoba' atau 'terbukti' yang ada datanya",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "status": {"type": "string", "enum": ["terbukti", "gagal", "dicoba"],
+                               "description": "dicoba = data belum cukup"},
+                    "alasan": {"type": "string", "description": "maks 20 kata"},
+                },
+                "required": ["id", "status", "alasan"],
+                "additionalProperties": False,
+            },
+        },
     },
     "required": ["ringkasan", "yang_berhasil", "yang_kurang", "aturan_riset", "aturan_naskah",
-                 "kategori_favorit", "topik_dihindari", "poin_dashboard"],
+                 "kategori_favorit", "topik_dihindari", "poin_dashboard", "penilaian_pola"],
     "additionalProperties": False,
 }
 
@@ -62,6 +77,7 @@ def kumpulkan_data(history: dict) -> list[dict]:
         komentar = upload.komentar_teratas(vid, 8)
         data.append({
             "tanggal": p["tanggal"][:10], "topik": p["topik"], "judul": p["judul"], "kategori": p.get("kategori"),
+            "pola_dipakai": p.get("pola", []),
             **stat.get(vid, {}), **analytics.get(vid, {}), "contoh_komentar": komentar,
         })
     return data
@@ -83,6 +99,9 @@ def run(contoh: bool = False) -> dict:
     data = DATA_CONTOH if contoh else kumpulkan_data(history)
     masukan = pelajaran.baca_masukan(60)
     lama = pelajaran.baca()
+    buku = pola.baca()
+    dinilai = [{k: p[k] for k in ("id", "agent", "nama", "instruksi", "status", "dipakai")}
+               for p in buku["pola"] if p["status"] in ("dicoba", "terbukti")]
     if not data and not masukan:
         print("[belajar] Belum ada video atau masukan untuk dipelajari.")
         return lama
@@ -99,16 +118,26 @@ Pelajaran minggu lalu (perbarui, jangan sekadar diulang; buang yang tidak terbuk
 Aturan pemilik yang sudah permanen (jangan diubah, cukup jangan bertentangan):
 {json.dumps(lama["aturan_pemilik"], ensure_ascii=False)}
 
+Buku pola (dipelajari tiap pagi dari Shorts yang lagi ramai, lalu dicoba di video kita).
+'dipakai' = tanggal video yang memakainya; cocokkan dengan 'pola_dipakai' di data performa:
+{json.dumps(dinilai, ensure_ascii=False, indent=1)}
+Nilai tiap pola: 'terbukti' kalau video yang memakainya lebih bagus dari rata-rata channel (terutama
+persen_ditonton), 'gagal' kalau jelas lebih buruk, 'dicoba' kalau datanya belum cukup (mis. baru 1 video).
+
 Petunjuk membaca data: 'persen_ditonton' dan 'rata_detik_ditonton' paling penting untuk Shorts
 (seberapa lama orang bertahan), lalu views, komentar (tanda penonton terlibat), dan subscriber_baru.
 Masukan pemilik yang berulang (mis. sering minta topik tertentu, atau sering membuat ulang karena alasan sama)
 harus jadi arahan."""
     baru = llm.ask_json(SYSTEM, prompt, SCHEMA, effort="high")
     poin = baru.pop("poin_dashboard", [])[:3]
+    penilaian = baru.pop("penilaian_pola", [])
     hasil = {**lama, **baru, "diperbarui": datetime.now(WIB).isoformat(timespec="seconds"),
              "video_dianalisis": len(data)}
     if not contoh:
         pelajaran.simpan(hasil)
+        n_pola = pola.nilai(penilaian)
+        if n_pola:
+            print(f"[belajar] {n_pola} pola dinilai ulang")
         s = st.Status.lanjutkan()
         s.data["pelajaran"] = {"diperbarui": hasil["diperbarui"], "poin": poin, "video_dianalisis": len(data)}
         s.log("riset", "Sesi belajar mingguan selesai: " + (poin[0] if poin else "memori diperbarui"))
@@ -119,6 +148,7 @@ harus jadi arahan."""
                 + "<b>Yang berhasil:</b>\n" + "\n".join(f"• {esc(x)}" for x in hasil["yang_berhasil"][:4])
                 + "\n\n<b>Perubahan untuk minggu depan:</b>\n"
                 + "\n".join(f"• {esc(x)}" for x in (hasil["aturan_riset"][:2] + hasil["aturan_naskah"][:2]))
+                + (f"\n\n📚 Buku pola: {n_pola} pola dinilai ulang. Ketik /pola untuk lihat." if n_pola else "")
                 + "\n\nKetik /pelajaran untuk detail, atau /aturan &lt;teks&gt; untuk menambah aturan permanen."
             )
     return {**hasil, "poin_dashboard": poin}
