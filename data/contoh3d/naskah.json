@@ -1,0 +1,185 @@
+{
+  "title": "Your Fridge Doesn't Make Cold. Here's What It Really Does",
+  "theme": "studio",
+  "scenes": [
+    {
+      "narration": "Your fridge never makes cold. It does something much stranger.",
+      "template": "one_take",
+      "params": {
+        "focus": "shell",
+        "shot": "wide",
+        "angle": 25,
+        "labels": [
+          "Not cold"
+        ]
+      },
+      "focus_words": [
+        "cold"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "It moves heat. From the inside of the box, to the back, and out into your kitchen.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge",
+        "shot": "wide",
+        "angle": -20,
+        "reveal": "shell",
+        "labels": [
+          "Heat out"
+        ]
+      },
+      "focus_words": [
+        "heat"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "The secret is a liquid called refrigerant, running through a closed loop of pipes.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge.cold_pipe",
+        "shot": "close",
+        "angle": 10,
+        "labels": [
+          "Refrigerant"
+        ]
+      },
+      "focus_words": [
+        "refrigerant"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "Step one. Inside the fridge, the liquid boils at minus twenty degrees and soaks up heat.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge.evaporator",
+        "shot": "close",
+        "angle": 0,
+        "labels": [
+          "Evaporator",
+          "-20°C"
+        ]
+      },
+      "focus_words": [
+        "boils",
+        "minus"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "Step two. A compressor squeezes the gas. Squeezed gas gets hot.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge.compressor",
+        "shot": "close",
+        "angle": 0,
+        "labels": [
+          "Compressor"
+        ]
+      },
+      "focus_words": [
+        "compressor"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "Step three. The hot gas dumps its heat through the coils at the back. That is why it feels warm.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge.condenser",
+        "shot": "medium",
+        "angle": 0,
+        "labels": [
+          "Condenser"
+        ]
+      },
+      "focus_words": [
+        "coils"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "Then it cools back into a liquid, and the loop starts again, all day long.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge.capillary",
+        "shot": "close",
+        "angle": 0,
+        "labels": [
+          "Capillary tube"
+        ]
+      },
+      "focus_words": [
+        "liquid"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "A fridge moves about three times more heat than the electricity it uses.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge",
+        "shot": "medium",
+        "angle": -35,
+        "labels": [
+          "3x heat moved"
+        ]
+      },
+      "focus_words": [
+        "three"
+      ],
+      "sfx": "auto"
+    },
+    {
+      "narration": "So next time you open it, remember. You are not letting cold out. You are letting heat in. Follow for more.",
+      "template": "one_take",
+      "params": {
+        "focus": "fridge",
+        "shot": "wide",
+        "angle": 30,
+        "labels": []
+      },
+      "focus_words": [],
+      "sfx": "calm"
+    }
+  ],
+  "description": "A fridge moves heat instead of making cold. 3D explainer.",
+  "tags": [
+    "fridge",
+    "how it works",
+    "3d animation"
+  ],
+  "hashtags": [
+    "#howitworks",
+    "#Shorts"
+  ],
+  "judul": "Your Fridge Doesn't Make Cold. Here's What It Really Does",
+  "deskripsi": "A fridge moves heat instead of making cold. 3D explainer.",
+  "world": [
+    {
+      "id": "fridge",
+      "object": {
+        "preset": "fridge_system"
+      },
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shell",
+      "object": {
+        "preset": "fridge"
+      },
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
